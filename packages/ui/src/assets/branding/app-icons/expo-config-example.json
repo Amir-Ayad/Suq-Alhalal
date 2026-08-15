@@ -1,0 +1,19 @@
+{
+  "expo": {
+    "icon": "./assets/branding/app-icon-1024.png",
+    "splash": {
+      "image": "./assets/branding/splash-logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/branding/adaptive-icon-foreground.png",
+        "backgroundColor": "#4F6C4E"
+      }
+    },
+    "web": {
+      "favicon": "./assets/branding/favicon-48.png"
+    }
+  }
+}

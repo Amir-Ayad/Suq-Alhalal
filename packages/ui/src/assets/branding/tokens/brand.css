@@ -1,0 +1,22 @@
+:root {
+  --suq-color-primary: #4f6c4e;
+  --suq-color-supporting: #7e9b70;
+  --suq-color-deep: #2c3a26;
+  --suq-color-sage: #d9e5d5;
+  --suq-color-soft-sage: #b9ccb3;
+  --suq-color-white: #ffffff;
+  --suq-color-destructive: #b42318;
+
+  --suq-radius-base: 7.2px;
+  --suq-radius-sm: 4.32px;
+  --suq-radius-md: 5.76px;
+  --suq-radius-lg: 7.2px;
+  --suq-radius-xl: 10.08px;
+  --suq-radius-2xl: 12.96px;
+  --suq-radius-3xl: 15.84px;
+  --suq-radius-4xl: 18.72px;
+
+  --suq-font-wordmark:
+    "Avenir Next", "Nunito Sans", "IBM Plex Sans", sans-serif;
+  --suq-font-arabic: "IBM Plex Sans Arabic", sans-serif;
+}

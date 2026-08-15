@@ -28,5 +28,10 @@
     "@workspace/typescript-config": "workspace:*",
     "eslint": "^9",
     "typescript": "^5"
+  },
+  "dependenciesMeta": {
+    "@workspace/ui": {
+      "injected": true
+    }
   }
 }

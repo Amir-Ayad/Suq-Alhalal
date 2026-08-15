@@ -1,0 +1,49 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "brand": {
+    "color": {
+      "primary": { "$type": "color", "$value": "#4F6C4E" },
+      "supporting": { "$type": "color", "$value": "#7E9B70" },
+      "deep": { "$type": "color", "$value": "#2C3A26" },
+      "sage": { "$type": "color", "$value": "#D9E5D5" },
+      "soft-sage": { "$type": "color", "$value": "#B9CCB3" },
+      "white": { "$type": "color", "$value": "#FFFFFF" },
+      "destructive": { "$type": "color", "$value": "#B42318" }
+    },
+    "radius": {
+      "base": {
+        "$type": "dimension",
+        "$value": { "value": 7.2, "unit": "px" }
+      },
+      "sm": { "$type": "dimension", "$value": { "value": 4.32, "unit": "px" } },
+      "md": { "$type": "dimension", "$value": { "value": 5.76, "unit": "px" } },
+      "lg": { "$type": "dimension", "$value": { "value": 7.2, "unit": "px" } },
+      "xl": {
+        "$type": "dimension",
+        "$value": { "value": 10.08, "unit": "px" }
+      },
+      "2xl": {
+        "$type": "dimension",
+        "$value": { "value": 12.96, "unit": "px" }
+      },
+      "3xl": {
+        "$type": "dimension",
+        "$value": { "value": 15.84, "unit": "px" }
+      },
+      "4xl": {
+        "$type": "dimension",
+        "$value": { "value": 18.72, "unit": "px" }
+      }
+    },
+    "typography": {
+      "wordmark": {
+        "$type": "fontFamily",
+        "$value": ["Avenir Next", "Nunito Sans", "IBM Plex Sans", "sans-serif"]
+      },
+      "arabic": {
+        "$type": "fontFamily",
+        "$value": ["IBM Plex Sans Arabic", "sans-serif"]
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 import { Geist, Geist_Mono, Inter, Montserrat } from "next/font/google"
+import type { ReactNode } from "react"
 
 import "@workspace/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -16,8 +17,8 @@ const fontMono = Geist_Mono({
 export default function RootLayout({
   children,
 }: Readonly<{
-  children: React.ReactNode
-}>) {
+  children: ReactNode
+}>): ReactNode {
   return (
     <html
       lang="en"
