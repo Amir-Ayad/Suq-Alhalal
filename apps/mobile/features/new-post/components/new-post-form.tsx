@@ -1,5 +1,5 @@
-import { ThemesLightColorPrimaryForeground } from "@workspace/ui/native"
-import { Button } from "@workspace/ui/native-ui"
+import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
+import { Button } from "@repo/ui/native-ui"
 import {
   BadgeCheckIcon,
   CircleDollarSignIcon,

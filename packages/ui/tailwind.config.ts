@@ -4,7 +4,7 @@ import plugin from "tailwindcss/plugin"
 
 export default {
   content: ["./src/components/native-ui/*.{js,jsx,ts,tsx}"],
-  presets: [require("nativewind/preset"), require("@workspace/ui/tailwind")],
+  presets: [require("nativewind/preset"), require("@repo/ui/tailwind")],
   theme: {
     extend: {
       // App-only token. Shared semantic colors come from the UI package.

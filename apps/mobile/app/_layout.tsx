@@ -12,11 +12,11 @@ import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
 const webFonts: Record<string, number> =
   Platform.OS === "web"
     ? {
-        "sans-light": require("@workspace/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Light.ttf"),
-        "sans-regular": require("@workspace/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Regular.ttf"),
-        "sans-medium": require("@workspace/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Medium.ttf"),
-        "sans-semibold": require("@workspace/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-SemiBold.ttf"),
-        "sans-bold": require("@workspace/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Bold.ttf"),
+        "sans-light": require("@repo/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Light.ttf"),
+        "sans-regular": require("@repo/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Regular.ttf"),
+        "sans-medium": require("@repo/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Medium.ttf"),
+        "sans-semibold": require("@repo/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-SemiBold.ttf"),
+        "sans-bold": require("@repo/ui/fonts/IBM_Plex_Sans_Arabic/IBMPlexSansArabic-Bold.ttf"),
       }
     : {}
 

@@ -1,4 +1,4 @@
-import { ThemesLightColorMutedForeground } from "@workspace/ui/native"
+import { ThemesLightColorMutedForeground } from "@repo/ui/native"
 import { SearchIcon } from "lucide-react-native"
 import { Text, View } from "react-native"
 

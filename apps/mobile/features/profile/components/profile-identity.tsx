@@ -1,4 +1,4 @@
-import { logoIconWhiteSvg as LogoIcon } from "@workspace/ui/assets"
+import { logoIconWhiteSvg as LogoIcon } from "@repo/ui/assets"
 import { CheckCircle2Icon, MapPinIcon } from "lucide-react-native"
 import { Text, View } from "react-native"
 import { ProfileStat } from "./profile-stat"

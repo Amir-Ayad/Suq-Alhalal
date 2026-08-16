@@ -1,4 +1,4 @@
-import { ThemesLightColorPrimaryForeground } from "@workspace/ui/native"
+import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
 import { UserRoundIcon } from "lucide-react-native"
 import { Text, View } from "react-native"
 

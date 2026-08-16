@@ -1,6 +1,6 @@
 import AuthStepsProvider from "@/features/auth/providers/AuthStepsProvider"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { LoginSchema, LoginSchemaInput } from "@workspace/validation"
+import { LoginSchema, LoginSchemaInput } from "@repo/validation"
 import { Stack } from "expo-router"
 import { FormProvider, useForm } from "react-hook-form"
 

@@ -1,4 +1,4 @@
-import { ThemesLightColorMutedForeground } from "@workspace/ui/native"
+import { ThemesLightColorMutedForeground } from "@repo/ui/native"
 import { CameraIcon, PaperclipIcon, SendIcon } from "lucide-react-native"
 import { Pressable, TextInput, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"

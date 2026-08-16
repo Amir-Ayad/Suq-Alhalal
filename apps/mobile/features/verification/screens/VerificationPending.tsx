@@ -1,4 +1,4 @@
-import { Button } from "@workspace/ui/native-ui"
+import { Button } from "@repo/ui/native-ui"
 import { Link } from "expo-router"
 import {
   BellIcon,

@@ -1,5 +1,5 @@
-import { Text, TextClassContext } from '@workspace/ui/components/native-ui/text';
-import { cn } from '@workspace/ui/lib/utils';
+import { Text, TextClassContext } from '@repo/ui/components/native-ui/text';
+import { cn } from '@repo/ui/lib/utils';
 import { cva } from 'class-variance-authority';
 import type { ClassValue } from 'clsx';
 import {

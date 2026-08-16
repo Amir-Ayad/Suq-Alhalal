@@ -1,5 +1,5 @@
-import { logoIconPrimarySvg as LogoIcon } from "@workspace/ui/assets"
-import { ThemesLightColorForeground } from "@workspace/ui/native"
+import { logoIconPrimarySvg as LogoIcon } from "@repo/ui/assets"
+import { ThemesLightColorForeground } from "@repo/ui/native"
 import { BellIcon } from "lucide-react-native"
 import { Text, View } from "react-native"
 

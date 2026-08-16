@@ -1,4 +1,4 @@
-import { ThemesLightColorMutedForeground } from "@workspace/ui/native"
+import { ThemesLightColorMutedForeground } from "@repo/ui/native"
 import { Link, type Href } from "expo-router"
 import { ChevronLeftIcon, type LucideIcon } from "lucide-react-native"
 import type { ReactNode } from "react"

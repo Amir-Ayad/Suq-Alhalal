@@ -1,4 +1,4 @@
-import { Input } from "@workspace/ui/native-ui"
+import { Input } from "@repo/ui/native-ui"
 import { type ComponentProps } from "react"
 import { Text, TextInput, View } from "react-native"
 

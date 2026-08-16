@@ -1,7 +1,7 @@
 import {
   signupAccountTypeOptions,
   type SignupAccountType,
-} from "@workspace/validation"
+} from "@repo/validation"
 import { Pressable, Text, View } from "react-native"
 
 type AccountTypeSelectorProps = {

@@ -1,6 +1,6 @@
 import { useOnboarding } from "@/features/onboarding"
-import { Button, Input } from "@workspace/ui/native-ui"
-import { type SignupAccountType } from "@workspace/validation"
+import { Button, Input } from "@repo/ui/native-ui"
+import { type SignupAccountType } from "@repo/validation"
 import { useRouter } from "expo-router"
 import { useState } from "react"
 import {

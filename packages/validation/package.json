@@ -1,5 +1,5 @@
 {
-  "name": "@workspace/validation",
+  "name": "@repo/validation",
   "exports": {
     ".": "./src/index.ts",
     "./auth": "./src/auth/index.ts"

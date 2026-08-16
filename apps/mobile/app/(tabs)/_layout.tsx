@@ -2,7 +2,7 @@ import { hiddenTabRoutes, tabs } from "@/constants"
 import {
   ThemesLightColorBackground,
   ThemesLightColorPrimary,
-} from "@workspace/ui/native"
+} from "@repo/ui/native"
 import { clsx } from "clsx"
 import { Tabs } from "expo-router"
 import { cssInterop } from "nativewind"

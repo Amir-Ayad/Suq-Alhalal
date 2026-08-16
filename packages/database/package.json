@@ -1,6 +1,6 @@
 {
-  "name": "@workspace/database",
-  "version": "0.0.0.1",
+  "name": "@repo/database",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "exports": {
@@ -8,6 +8,7 @@
     "./schema": "./src/schema/index.ts"
   },
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -16,11 +17,11 @@
   },
   "dependencies": {
     "drizzle-orm": "^0.45.2",
-    "drizzle-zod": "^0.8.3",
-    "postgres": "^3.4.9",
-    "zod": "^4.4.3"
+    "postgres": "^3.4.9"
   },
   "devDependencies": {
+    "@repo/eslint-config": "workspace:*",
+    "@types/node": "^26.2.0",
     "dotenv": "^17.4.2",
     "drizzle-kit": "^0.31.10",
     "tsx": "^4.23.12",

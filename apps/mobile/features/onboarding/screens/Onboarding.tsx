@@ -9,7 +9,7 @@ import {
 } from "react-native-reanimated-carousel"
 import { scheduleOnRN } from "react-native-worklets"
 
-import { ThemesLightColorPrimaryForeground } from "@workspace/ui/native"
+import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
 import { useRouter } from "expo-router"
 import { ArrowRight } from "lucide-react-native"
 import { useOnboarding } from "../providers"

@@ -25,7 +25,7 @@ export default {
   ],
   presets: [
     require("nativewind/preset"),
-    require("@workspace/ui/tailwind"),
+    require("@repo/ui/tailwind"),
   ],
   theme: {
     extend: {

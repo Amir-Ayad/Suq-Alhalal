@@ -3,4 +3,4 @@
 @tailwind utilities;
 
 @import "nativewind/theme";
-@import "@workspace/ui/css";
+@import "@repo/ui/css";

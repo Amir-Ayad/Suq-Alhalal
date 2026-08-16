@@ -1,7 +1,7 @@
 import {
   ThemesLightColorMutedForeground,
   ThemesLightColorPrimaryForeground,
-} from "@workspace/ui/native"
+} from "@repo/ui/native"
 import { CameraIcon, UserRoundIcon } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 

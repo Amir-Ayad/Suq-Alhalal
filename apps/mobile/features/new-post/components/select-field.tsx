@@ -1,4 +1,4 @@
-import { ThemesLightColorMutedForeground } from "@workspace/ui/native"
+import { ThemesLightColorMutedForeground } from "@repo/ui/native"
 import { CheckIcon, ChevronDownIcon } from "lucide-react-native"
 import { useState } from "react"
 import { Pressable, Text, View } from "react-native"

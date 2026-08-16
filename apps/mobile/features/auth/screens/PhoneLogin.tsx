@@ -1,5 +1,5 @@
-import { ThemesLightColorPrimaryForeground } from "@workspace/ui/native"
-import { Button, Input } from "@workspace/ui/native-ui"
+import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
+import { Button, Input } from "@repo/ui/native-ui"
 import { useRouter } from "expo-router"
 import { SendIcon } from "lucide-react-native"
 import React, { useState } from "react"

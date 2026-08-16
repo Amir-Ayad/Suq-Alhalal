@@ -1,9 +1,9 @@
 import { Geist, Geist_Mono, Inter, Montserrat } from "next/font/google"
 import type { ReactNode } from "react"
 
-import "@workspace/ui/globals.css"
+import "@repo/ui/globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@workspace/ui/lib/utils";
+import { cn } from "@repo/ui/lib/utils";
 
 const montserratHeading = Montserrat({subsets:['latin'],variable:'--font-heading'});
 
