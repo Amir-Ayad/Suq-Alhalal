@@ -1,2 +1,2 @@
-export * from "./login"
-export * from "./signup"
+export * from "./login.js"
+export * from "./signup.js"

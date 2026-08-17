@@ -1,7 +1,8 @@
 import { createDatabase } from "@repo/database"
 import type { FastifyInstance } from "fastify"
+import fastifyPlugin from "fastify-plugin"
 
-export default async function fp(app: FastifyInstance) {
+async function databasePlugin(app: FastifyInstance) {
   const database = createDatabase()
 
   try {
@@ -18,3 +19,7 @@ export default async function fp(app: FastifyInstance) {
     await database.close()
   })
 }
+
+export default fastifyPlugin(databasePlugin, {
+  name: "db",
+})

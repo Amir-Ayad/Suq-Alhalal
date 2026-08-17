@@ -1,5 +1,6 @@
 import { z, type ZodError } from "zod"
 import type { ErrorFields } from "../types/index.js"
+import { ErrorCode } from "./error-codes.js"
 
 z.config(z.locales.ar())
 
@@ -28,38 +29,48 @@ export class HttpError extends Error {
     }
   }
 
-  static badRequest(message: string, errorFields?: ErrorFields, code?: string) {
+  static badRequest(
+    message: string,
+    errorFields?: ErrorFields,
+    code?: ErrorCode
+  ) {
     return new HttpError(400, message, errorFields, code)
   }
 
-  static unauthorized(message = "غير مصرح لك بالدخول", code?: string) {
+  static unauthorized(message = "غير مصرح لك بالدخول", code?: ErrorCode) {
     return new HttpError(401, message, undefined, code)
   }
 
-  static paymentRequired(message = "الدفع مطلوب", code?: string) {
+  static paymentRequired(message = "الدفع مطلوب", code?: ErrorCode) {
     return new HttpError(402, message, undefined, code)
   }
 
-  static forbidden(message = "غير مسموح لك بتنفيذ هذا الإجراء", code?: string) {
+  static forbidden(
+    message = "غير مسموح لك بتنفيذ هذا الإجراء",
+    code?: ErrorCode
+  ) {
     return new HttpError(403, message, undefined, code)
   }
 
-  static notFound(message = "المورد المطلوب غير موجود", code?: string) {
+  static notFound(message = "المورد المطلوب غير موجود", code?: ErrorCode) {
     return new HttpError(404, message, undefined, code)
   }
 
-  static conflict(message = "حدث تعارض مع الحالة الحالية للمورد", code?: string) {
+  static conflict(
+    message = "حدث تعارض مع الحالة الحالية للمورد",
+    code?: ErrorCode
+  ) {
     return new HttpError(409, message, undefined, code)
   }
 
-  static internal(message = "حدث خطأ داخلي في الخادم", code?: string) {
+  static internal(message = "حدث خطأ داخلي في الخادم", code?: ErrorCode) {
     return new HttpError(500, message, undefined, code)
   }
 
   static fromZod(
     error: ZodError,
     message = "فشل التحقق من صحة البيانات",
-    code = "SCHEMA_VALIDATION_FAILED"
+    code: ErrorCode = "SCHEMA_VALIDATION_FAILED"
   ) {
     const errorFields: ErrorFields = {}
 

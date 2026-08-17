@@ -8,6 +8,27 @@
       "when": 1786866995458,
       "tag": "0000_puzzling_silver_samurai",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786950919503,
+      "tag": "0001_perpetual_loki",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786954540664,
+      "tag": "0002_crazy_shocker",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1786954619685,
+      "tag": "0003_soft_titanium_man",
+      "breakpoints": true
     }
   ]
 }

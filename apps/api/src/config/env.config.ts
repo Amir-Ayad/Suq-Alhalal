@@ -3,6 +3,9 @@ import { z } from "zod"
 const envSchema = z.object({
   DATABASE_URL: z.string().url(),
   JWT_SECRET: z.string(),
+  JWT_EXPIRES_IN: z.string(),
+  JWT_ISSUER: z.string(),
+  JWT_AUDIENCE: z.string(),
   JWT_EXPIRE: z.string(),
   JWT_REFRESH_EXPIRE: z.string(),
   PORT: z.string().optional(),
@@ -16,13 +19,17 @@ const envSchema = z.object({
     )
     .pipe(z.array(z.string().url()).min(1))
     .transform((origins) => origins.map((origin) => new URL(origin).origin)),
+  NODE_ENV: z
+    .enum(["development", "production"])
+    .default("development")
+    .optional(),
 })
 
-const env = envSchema.safeParse(process.env)
+const parsedEnv = envSchema.safeParse(process.env)
 
-if (!env.success) {
-  console.error("❌ Invalid environment variables:", env.error.format())
+if (!parsedEnv.success) {
+  console.error("❌ Invalid environment variables:", parsedEnv.error.format())
   process.exit(1)
 }
 
-export const ENV = env.data
+export const env = parsedEnv.data

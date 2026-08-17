@@ -1,5 +1,10 @@
 export const ErrorCodes = {
   USER_NOT_FOUND: "USER_NOT_FOUND",
+  UNAUTHORIZED: "UNAUTHORIZED",
+  FORBIDDEN: "FORBIDDEN",
+  SCHEMA_VALIDATION_FAILED: "SCHEMA_VALIDATION_FAILED",
+  INVALID_REFRESH_TOKEN: "INVALID_REFRESH_TOKEN",
+  ROUTE_NOT_FOUND: "ROUTE_NOT_FOUND",
 } as const
 
 export type ErrorCode = (typeof ErrorCodes)[keyof typeof ErrorCodes]

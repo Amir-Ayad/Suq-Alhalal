@@ -1,11 +1,16 @@
+import cookie from "@fastify/cookie"
 import cors from "@fastify/cors"
 import Fastify from "fastify"
-import { ENV } from "./config/env.config.js"
-import { registerErrorHandler } from "./errors/error-handler.js"
+import { env } from "./config/env.config.js"
+
+import errorHandler from "./errors/error-handler.js"
+import v1Routes from "./modules/v1/index.js"
+import authPlugin from "./plugins/auth.plugin.js"
 import databasePlugin from "./plugins/database.plugin.js"
 
 const PUBLIC_ROUTES: { method: string; url: string }[] = [
   { method: "POST", url: "/v1/auth/login" },
+  { method: "POST", url: "/v1/auth/signup" },
   { method: "POST", url: "/v1/auth/refresh" },
 ]
 
@@ -30,22 +35,19 @@ export async function buildApp() {
     },
   })
 
+  errorHandler(app)
+  await app.register(authPlugin)
   await app.register(databasePlugin)
 
-  registerErrorHandler(app)
+  await app.register(cookie)
 
   await app.register(cors, {
-    origin: ENV.CORS_ORIGINS,
+    origin: env.CORS_ORIGINS,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   })
 
-  app.get("/health", async () => {
-    return {
-      status: "ok",
-      timestamp: new Date().toISOString(),
-    }
-  })
+  await app.register(v1Routes, { prefix: "/v1" })
 
   app.get("/", () => {
     return {

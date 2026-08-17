@@ -1,8 +1,7 @@
+import { USER_TYPES } from "@repo/constants"
 import * as z from "zod"
 
-export const signupAccountTypes = ["buyer", "seller", "both"] as const
-
-export type SignupAccountType = (typeof signupAccountTypes)[number]
+export type SignupAccountType = (typeof USER_TYPES)[number]
 
 export const signupAccountTypeLabels: Record<SignupAccountType, string> = {
   buyer: "مشتري",
@@ -10,13 +9,18 @@ export const signupAccountTypeLabels: Record<SignupAccountType, string> = {
   both: "مشتري وبائع",
 }
 
-export const signupAccountTypeOptions = signupAccountTypes.map((value) => ({
+export const signupAccountTypeOptions = USER_TYPES.map((value) => ({
   value,
   label: signupAccountTypeLabels[value],
 }))
 
 export const signupSchema = z.object({
-  image: z.url("صورة الملف الشخصي مطلوبة"),
+  phoneNumber: z
+    .string("أدخل رقم هاتف صحيح")
+    .trim()
+    .length(11, "رقم الهاتف يجب أن يتكون من 11 رقم")
+    .regex(/^\d+$/, "استخدم الأرقام فقط")
+    .startsWith("07", "رقم الهاتف يجب أن يبدأ بـ 07"),
   firstName: z
     .string()
     .trim()
@@ -32,7 +36,7 @@ export const signupSchema = z.object({
     .trim()
     .min(1, "المحافظة مطلوبة")
     .max(100, "اسم المحافظة طويل جداً"),
-  type: z.enum(signupAccountTypes, {
+  type: z.enum(USER_TYPES, {
     error: "اختر نوع الحساب",
   }),
 })
