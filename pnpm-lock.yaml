@@ -369,6 +369,9 @@ importers:
       '@repo/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
+      '@repo/validation':
+        specifier: workspace:*
+        version: link:../validation
       '@types/node':
         specifier: ^20.19.41
         version: 20.19.41
