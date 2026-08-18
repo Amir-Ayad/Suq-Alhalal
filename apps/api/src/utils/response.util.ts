@@ -1,18 +1,17 @@
-import { PaginationMeta } from "@repo/types"
 import { PaginationInput } from "@repo/validation"
 
 export function paginatedResponse<T>(
   payload: T[],
-  total: number,
-  query: PaginationInput
-): { payload: T[]; pagination: PaginationMeta } {
+  total = 0,
+  { page, limit }: PaginationInput
+) {
   return {
     payload,
     pagination: {
-      page: query.page,
-      limit: query.limit,
+      page,
+      limit,
       total,
-      totalPages: Math.ceil(total / query.limit),
+      totalPages: limit > 0 ? Math.ceil(total / limit) : 0,
     },
   }
 }

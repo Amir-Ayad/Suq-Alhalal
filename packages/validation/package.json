@@ -19,7 +19,6 @@
     }
   },
   "dependencies": {
-    "@repo/types": "workspace:*",
     "@repo/constants": "workspace:*",
     "zod": "^4.0.0"
   },
