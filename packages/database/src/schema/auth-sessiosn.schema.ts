@@ -1,4 +1,5 @@
 import { pgTable, timestamp, uuid, varchar } from "drizzle-orm/pg-core"
+import { timestamps } from "./timestamps.schema.js"
 import { users } from "./users.schema.js"
 
 export const authSessions = pgTable("auth_sessions", {
@@ -17,13 +18,7 @@ export const authSessions = pgTable("auth_sessions", {
     withTimezone: true,
     mode: "date",
   }),
-
-  createdAt: timestamp("created_at", {
-    withTimezone: true,
-    mode: "date",
-  })
-    .defaultNow()
-    .notNull(),
+  ...timestamps,
 })
 
 export type AuthSession = typeof authSessions.$inferSelect

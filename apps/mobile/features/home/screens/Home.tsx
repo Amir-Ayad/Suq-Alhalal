@@ -142,10 +142,10 @@ export const HomeScreen = () => {
   const { openPost } = usePostDetailsDialog()
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="bg-background flex-1">
       <Header />
 
-      <View className="gap-4 bg-background px-4 pt-1 pb-4">
+      <View className="bg-background gap-4 px-4 pb-4 pt-1">
         <SearchBar />
         <SellCta />
         <CategoryFilters categories={categories} />
@@ -156,7 +156,7 @@ export const HomeScreen = () => {
         contentContainerStyle={{ paddingBottom: 112 }}
         showsVerticalScrollIndicator={false}
       >
-        <View className="gap-4 px-4 pt-1 pb-5">
+        <View className="gap-4 px-4 pb-5 pt-1">
           <ListingsGrid listings={listings} onPostPress={openPost} />
         </View>
       </ScrollView>
