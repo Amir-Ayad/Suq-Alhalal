@@ -35,26 +35,26 @@ export const springConfig = {
 function NavbarIcon({
   icon: Icon,
   focused,
-  isNewPost,
+  isNewListing,
   size,
 }: {
   icon: (typeof tabs)[number]["icon"]
   focused: boolean
-  isNewPost: boolean
+  isNewListing: boolean
   size: number
 }) {
   return (
     <Animated.View
       className={clsx(
         "rounded-full p-2 duration-500",
-        isNewPost && "bg-primary scale-125",
-        focused && (isNewPost ? "scale-150" : "scale-110")
+        isNewListing && "bg-primary scale-125",
+        focused && (isNewListing ? "scale-150" : "scale-110")
       )}
     >
       <Icon
         className={clsx(
-          isNewPost ? "text-primary-foreground" : focused && "text-primary",
-          focused && (isNewPost ? "text-primary-foreground" : "text-primary")
+          isNewListing ? "text-primary-foreground" : focused && "text-primary",
+          focused && (isNewListing ? "text-primary-foreground" : "text-primary")
         )}
         color={"#6B7280"}
         size={size}
@@ -90,8 +90,8 @@ export default function TabsLayout() {
     >
       {tabs.map((tab) => {
         const TabIcon = tab.icon
-        const isNewPostTab =
-          tab.path === "/new-post" || tab.path === "/(tabs)/new-post"
+        const isNewListingTab =
+          tab.path === "/new-listing" || tab.path === "/(tabs)/new-listing"
 
         return (
           <Tabs.Screen
@@ -112,7 +112,7 @@ export default function TabsLayout() {
               ),
               tabBarIconStyle: {
                 width: 64,
-                ...(isNewPostTab
+                ...(isNewListingTab
                   ? { transform: "translateY(-16px)", height: 32 }
                   : { height: 38 }),
               },
@@ -120,7 +120,7 @@ export default function TabsLayout() {
                 <NavbarIcon
                   focused={focused}
                   icon={TabIcon}
-                  isNewPost={isNewPostTab}
+                  isNewListing={isNewListingTab}
                   size={size}
                 />
               ),

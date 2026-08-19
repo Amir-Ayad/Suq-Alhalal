@@ -15,5 +15,5 @@ export type DatabaseErrorMessages = {
   unique?: ConstraintMessages<UniqueConstraint>;
   foreignKey?: ConstraintMessages<ForeignKeyConstraint>;
   check?: ConstraintMessages<CheckConstraint>;
+  invalidTextRepresentation?: string;
 };
-

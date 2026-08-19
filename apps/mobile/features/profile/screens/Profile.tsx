@@ -69,7 +69,7 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
               icon={ListChecksIcon}
               label="إعلاناتي"
               description="إدارة الإعلانات المنشورة"
-              href="/(tabs)/my-posts"
+              href="/(tabs)/my-listings"
             />
             <ProfileMenuItem
               icon={HeartIcon}

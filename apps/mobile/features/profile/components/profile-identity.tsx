@@ -4,7 +4,7 @@ import { Text, View } from "react-native"
 import { ProfileStat } from "./profile-stat"
 
 const stats = [
-  { id: "ads", value: "2", label: "إعلانات", href: "/(tabs)/my-posts" },
+  { id: "ads", value: "2", label: "إعلانات", href: "/(tabs)/my-listings" },
   { id: "sales", value: "12", label: "مبيعات" },
   { id: "rating", value: "4.8", label: "التقييم", isRating: true },
 ] as const

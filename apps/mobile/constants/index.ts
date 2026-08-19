@@ -6,7 +6,7 @@ export const hiddenTabRoutes = [
     options: { href: null },
   },
   {
-    name: "my-posts",
+    name: "my-listings",
     options: { href: null },
   },
   {

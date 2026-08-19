@@ -42,7 +42,7 @@ const slides: OnboardingSlide[] = [
     eyebrow: "اعرض",
     title: "انشر إعلانك خلال دقائق",
     description: "أضف صورك ومعلومات العرض وابدأ بالوصول إلى المشترين المهتمين.",
-    illustration: require("../assets/post.png"),
+    illustration: require("../assets/listing.png"),
   },
 ]
 

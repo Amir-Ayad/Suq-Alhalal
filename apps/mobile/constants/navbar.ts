@@ -23,8 +23,8 @@ export const tabs: Tab[] = [
   {
     icon: PlusIcon,
     label: "نشر إعلان",
-    path: "/(tabs)/new-post",
-    name: "new-post",
+    path: "/(tabs)/new-listing",
+    name: "new-listing",
   },
   {
     icon: HeartIcon,

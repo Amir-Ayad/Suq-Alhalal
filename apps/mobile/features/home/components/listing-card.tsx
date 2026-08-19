@@ -1,4 +1,4 @@
-import type { PostDetails } from "@/components/post-details-dialog"
+import type { ListingDetails } from "@/components/listing-details-dialog"
 import { Image } from "expo-image"
 import {
   CameraIcon,
@@ -8,7 +8,7 @@ import {
 } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 
-export type Listing = PostDetails
+export type Listing = ListingDetails
 
 type ListingCardProps = {
   listing: Listing

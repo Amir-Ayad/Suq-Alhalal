@@ -1,5 +1,5 @@
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding"
-import { PostDetailsDialogProvider } from "@/components/post-details-dialog"
+import { ListingDetailsDialogProvider } from "@/components/listing-details-dialog"
 import "@/styles/global.css"
 
 import { useFonts } from "expo-font"
@@ -30,7 +30,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <PostDetailsDialogProvider>
+        <ListingDetailsDialogProvider>
           <OnboardingProvider>
             <SafeAreaView
               className="flex-1"
@@ -40,7 +40,7 @@ export default function RootLayout() {
               <RootNavigator />
             </SafeAreaView>
           </OnboardingProvider>
-        </PostDetailsDialogProvider>
+        </ListingDetailsDialogProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   )

@@ -77,6 +77,12 @@ export function handleDatabaseError(
       throw HttpError.badRequest(message ?? "البيانات المدخلة غير صالحة")
     }
 
+    // Invalid text representation (for example, a malformed UUID)
+    case "22P02":
+      throw HttpError.badRequest(
+        messages.invalidTextRepresentation ?? "صيغة البيانات المدخلة غير صالحة"
+      )
+
     // Serialization failure or deadlock
     case "40001":
     case "40P01":

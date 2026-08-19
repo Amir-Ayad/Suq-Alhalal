@@ -8,7 +8,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core"
 import { messages, participants } from "./index.schema.js"
-import { posts } from "./posts.schema.js"
+import { listings } from "./listings.schema.js"
 import { timestamps } from "./timestamps.schema.js"
 
 export const userTypeEnum = pgEnum("user_type", USER_TYPES)
@@ -32,7 +32,7 @@ export const users = pgTable(
 )
 
 export const usersRelation = relations(users, ({ many }) => ({
-  posts: many(posts),
+  listings: many(listings),
   participants: many(participants),
   sentMessages: many(messages),
 }))

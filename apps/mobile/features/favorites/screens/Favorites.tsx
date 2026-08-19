@@ -1,11 +1,11 @@
-import { usePostDetailsDialog } from "@/components/post-details-dialog"
+import { useListingDetailsDialog } from "@/components/listing-details-dialog"
 import { EyeIcon } from "lucide-react-native"
 import { ScrollView, Text, View } from "react-native"
 import { FavoritePostCard, FavoritesHeader } from "../components"
-import { favoritePosts } from "../data/favorite-posts"
+import { favoriteListings } from "../data/favorite-listings"
 
 export const FavoritesScreen = () => {
-  const { openPost } = usePostDetailsDialog()
+  const { openListing } = useListingDetailsDialog()
 
   return (
     <View className="bg-background flex-1">
@@ -27,17 +27,17 @@ export const FavoritesScreen = () => {
             </View>
             <View className="bg-secondary min-w-9 items-center rounded-full px-3 py-1.5">
               <Text className="text-muted-foreground font-bold">
-                {favoritePosts.length}
+                {favoriteListings.length}
               </Text>
             </View>
           </View>
 
           <View className="mt-5 flex-row flex-wrap justify-between gap-y-3">
-            {favoritePosts.map((post) => (
+            {favoriteListings.map((listing) => (
               <FavoritePostCard
-                key={post.id}
-                post={post}
-                onPress={() => openPost(post)}
+                key={listing.id}
+                listing={listing}
+                onPress={() => openListing(listing)}
               />
             ))}
           </View>

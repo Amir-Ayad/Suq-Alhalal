@@ -1,4 +1,4 @@
-import { usePostDetailsDialog } from "@/components/post-details-dialog"
+import { useListingDetailsDialog } from "@/components/listing-details-dialog"
 import { ScrollView, View } from "react-native"
 import {
   CategoryFilters,
@@ -139,7 +139,7 @@ const listings: Listing[] = [
 ]
 
 export const HomeScreen = () => {
-  const { openPost } = usePostDetailsDialog()
+  const { openListing } = useListingDetailsDialog()
 
   return (
     <View className="bg-background flex-1">
@@ -157,7 +157,7 @@ export const HomeScreen = () => {
         showsVerticalScrollIndicator={false}
       >
         <View className="gap-4 px-4 pb-5 pt-1">
-          <ListingsGrid listings={listings} onPostPress={openPost} />
+          <ListingsGrid listings={listings} onListingPress={openListing} />
         </View>
       </ScrollView>
     </View>
