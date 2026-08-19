@@ -75,7 +75,7 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
               icon={HeartIcon}
               label="المفضلة"
               description="الإعلانات المحفوظة"
-              href="/(tabs)/faviorites"
+              href="/(tabs)/favorites"
             />
             <ProfileMenuItem
               icon={MessageCircleMoreIcon}

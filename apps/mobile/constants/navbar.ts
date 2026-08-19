@@ -29,8 +29,8 @@ export const tabs: Tab[] = [
   {
     icon: HeartIcon,
     label: "المفضلة",
-    path: "/(tabs)/faviorites",
-    name: "faviorites",
+    path: "/(tabs)/favorites",
+    name: "favorites",
   },
   {
     icon: MessageCircleMoreIcon,

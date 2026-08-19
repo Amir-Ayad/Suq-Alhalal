@@ -1,7 +1,7 @@
 import { useListingDetailsDialog } from "@/components/listing-details-dialog"
 import { EyeIcon } from "lucide-react-native"
 import { ScrollView, Text, View } from "react-native"
-import { FavoritePostCard, FavoritesHeader } from "../components"
+import { FavoriteListingCard, FavoritesHeader } from "../components"
 import { favoriteListings } from "../data/favorite-listings"
 
 export const FavoritesScreen = () => {
@@ -34,7 +34,7 @@ export const FavoritesScreen = () => {
 
           <View className="mt-5 flex-row flex-wrap justify-between gap-y-3">
             {favoriteListings.map((listing) => (
-              <FavoritePostCard
+              <FavoriteListingCard
                 key={listing.id}
                 listing={listing}
                 onPress={() => openListing(listing)}

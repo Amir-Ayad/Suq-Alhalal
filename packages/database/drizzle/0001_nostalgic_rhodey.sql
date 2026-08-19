@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "faviorites_user_listing_unique" ON "faviorites" USING btree ("user_id","listing_id");

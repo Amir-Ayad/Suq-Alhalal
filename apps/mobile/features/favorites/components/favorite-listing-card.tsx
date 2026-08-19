@@ -8,12 +8,12 @@ import {
 } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 
-type FavoritePostCardProps = {
+type FavoriteListingCardProps = {
   listing: ListingDetails
   onPress: () => void
 }
 
-export const FavoritePostCard = ({ listing, onPress }: FavoritePostCardProps) => {
+export const FavoriteListingCard = ({ listing, onPress }: FavoriteListingCardProps) => {
   return (
     <Pressable
       accessibilityRole="button"
