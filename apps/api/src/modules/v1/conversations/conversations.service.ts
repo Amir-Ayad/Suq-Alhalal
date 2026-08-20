@@ -4,7 +4,7 @@ import {
   Participant,
   participants,
 } from "@repo/database"
-import { and, desc, eq } from "drizzle-orm"
+import { and, desc, eq, inArray } from "drizzle-orm"
 import { handleDatabaseError } from "../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../errors/http.js"
 
@@ -14,38 +14,75 @@ export class ConversationsService {
 
   // Returns only conversations joined by the requester, newest activity first.
   getAll = async (userId: string) => {
-    return this.db
-      .select({ conversation: conversations })
-      .from(conversations)
-      .innerJoin(
-        participants,
-        and(
-          eq(participants.conversationId, conversations.id),
-          eq(participants.userId, userId)
-        )
-      )
-      .orderBy(desc(conversations.updatedAt))
+    return this.db.query.conversations.findMany({
+      where: inArray(
+        conversations.id,
+        this.db
+          .select({ id: participants.conversationId })
+          .from(participants)
+          .where(
+            and(
+              eq(participants.conversationId, conversations.id), // the "glue" — pair rows correctly
+              eq(participants.userId, userId) // the actual filter — only your rows
+            )
+          )
+      ),
+      with: {
+        participants: {
+          with: {
+            user: {
+              columns: {
+                firstName: true,
+                lastName: true,
+                phoneNumber: true,
+                state: true,
+                type: true,
+                id: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: desc(conversations.updatedAt),
+    })
   }
 
   // Uses the participant join as both the lookup and the access check.
   getOne = async (conversationId: string, userId: string) => {
-    const [conversation] = await this.db
-      .select({ conversation: conversations })
-      .from(conversations)
-      .innerJoin(
-        participants,
-        and(
-          eq(participants.conversationId, conversations.id),
-          eq(participants.userId, userId)
+    const conversation = await this.db.query.conversations.findFirst({
+      where: and(
+        eq(conversations.id, conversationId),
+        inArray(
+          conversations.id,
+          this.db
+            .select({ id: participants.conversationId })
+            .from(participants)
+            .where(eq(participants.userId, userId))
         )
-      )
-      .where(eq(conversations.id, conversationId))
+      ),
+      with: {
+        participants: {
+          with: {
+            user: {
+              columns: {
+                firstName: true,
+                lastName: true,
+                phoneNumber: true,
+                state: true,
+                type: true,
+                id: true,
+              },
+            },
+          },
+        },
+      },
+    })
 
     if (!conversation) {
       throw HttpError.notFound("المحادثة غير موجودة")
     }
 
-    return conversation.conversation
+    return conversation
   }
 
   // Creates the conversation and all memberships as one atomic operation.

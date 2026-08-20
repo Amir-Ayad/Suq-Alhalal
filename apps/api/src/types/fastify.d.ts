@@ -18,6 +18,7 @@ declare module "fastify" {
   interface FastifyInstance {
     db: Database
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>
+    realtimeIdentity: RealtimeIdentity | null
   }
 }
 

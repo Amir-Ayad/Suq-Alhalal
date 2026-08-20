@@ -7,19 +7,7 @@ import errorHandler from "./errors/error-handler.js"
 import v1Routes from "./modules/v1/index.js"
 import authPlugin from "./plugins/auth.plugin.js"
 import databasePlugin from "./plugins/database.plugin.js"
-
-const PUBLIC_ROUTES: { method: string; url: string }[] = [
-  { method: "POST", url: "/v1/auth/login" },
-  { method: "POST", url: "/v1/auth/signup" },
-  { method: "POST", url: "/v1/auth/refresh" },
-]
-
-function isPublicRoute(method: string, url: string): boolean {
-  const path = url.split("?")[0]
-  return PUBLIC_ROUTES.some(
-    (route) => route.method === method && route.url === path
-  )
-}
+import { realtimePlugin } from "./realtime/websocket.plugin.js"
 
 export async function buildApp() {
   const app = Fastify({
@@ -38,6 +26,7 @@ export async function buildApp() {
   errorHandler(app)
   await app.register(authPlugin)
   await app.register(databasePlugin)
+  await app.register(realtimePlugin, { path: "/v1/realtime" })
 
   await app.register(cookie)
 
