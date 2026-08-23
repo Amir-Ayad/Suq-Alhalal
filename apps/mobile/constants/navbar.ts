@@ -25,6 +25,9 @@ export const tabs: Tab[] = [
     label: "نشر إعلان",
     path: "/(tabs)/new-listing",
     name: "new-listing",
+    options: {
+      animation: "shift",
+    },
   },
   {
     icon: HeartIcon,

@@ -7,10 +7,10 @@ import {
   useState,
 } from "react"
 import { ListingDetailsDialog } from "./listing-details-dialog"
-import type { ListingDetails } from "./types"
+import { Listing } from "@repo/types"
 
 type ListingDetailsDialogContextValue = {
-  openListing: (listing: ListingDetails) => void
+  openListing: (listing: Listing) => void
   closePost: () => void
   modalShown: boolean
 }
@@ -18,11 +18,13 @@ type ListingDetailsDialogContextValue = {
 const ListingDetailsDialogContext =
   createContext<ListingDetailsDialogContextValue | null>(null)
 
-export const ListingDetailsDialogProvider = ({ children }: PropsWithChildren) => {
-  const [selectedPost, setSelectedPost] = useState<ListingDetails | null>(null)
+export const ListingDetailsDialogProvider = ({
+  children,
+}: PropsWithChildren) => {
+  const [selectedPost, setSelectedPost] = useState<Listing | null>(null)
   const [modalShown, setModalShown] = useState(false)
 
-  const openListing = useCallback((listing: ListingDetails) => {
+  const openListing = useCallback((listing: Listing) => {
     setSelectedPost(listing)
     setModalShown(true)
   }, [])

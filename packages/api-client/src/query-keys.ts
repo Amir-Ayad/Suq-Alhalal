@@ -5,6 +5,10 @@ export const apiQueryKeys = {
     signup: () => ["auth", "signup"] as const,
     refresh: () => ["auth", "refresh"] as const,
     logout: () => ["auth", "logout"] as const,
+    mobileLogin: () => ["auth", "mobile", "login"] as const,
+    mobileSignup: () => ["auth", "mobile", "signup"] as const,
+    mobileRefresh: () => ["auth", "mobile", "refresh"] as const,
+    mobileLogout: () => ["auth", "mobile", "logout"] as const,
   },
   conversations: {
     all: ["conversations"] as const,
@@ -21,5 +25,15 @@ export const apiQueryKeys = {
     deleteMessage: () => ["conversations", "delete-message"] as const,
     addParticipant: () => ["conversations", "add-participant"] as const,
     removeParticipant: () => ["conversations", "remove-participant"] as const,
+  },
+  listings: {
+    all: ["listings"] as const,
+    list: (params: unknown) => ["listings", "list", params] as const,
+  },
+  favorites: {
+    all: ["favorites"] as const,
+    addListing: ["favorites", "add-listing"] as const,
+    delete: ["favorites", "delete"] as const,
+    infinite: ["favorites", "infinite"],
   },
 } as const

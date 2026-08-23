@@ -1,26 +1,24 @@
-import { Image } from "expo-image"
-import {
-  BadgeCheckIcon,
-  CameraIcon,
-  HeartIcon,
-  MapPinIcon,
-  MessageCircleMoreIcon,
-  PauseCircleIcon,
-  PencilLineIcon,
-  PhoneIcon,
-  ShieldCheckIcon,
-  XIcon,
-} from "lucide-react-native"
+import { IRAQI_LIVESTOCK_ANIMALS, LIVESTOCK_PURPOSES } from "@repo/constants"
+import type { Listing } from "@repo/types"
+import { HeartIcon, XIcon } from "lucide-react-native"
 import { Modal, Pressable, ScrollView, Text, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
-import type { ListingDetails } from "./types"
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from "react-native-reanimated"
+import { SafeAreaView } from "react-native-safe-area-context"
+import { useListingFavorite } from "@/features/home/hooks/use-listing-favorite"
 
 type ListingDetailsDialogProps = {
-  listing: ListingDetails | null
+  listing: Listing | null
   onClose: () => void
-  onMessage?: (listing: ListingDetails) => void
-  onCall?: (listing: ListingDetails) => void
-  onWhatsApp?: (listing: ListingDetails) => void
+  onMessage?: (listing: Listing) => void
+  onCall?: (listing: Listing) => void
+  onWhatsApp?: (listing: Listing) => void
 }
 
 export const ListingDetailsDialog = ({
@@ -30,8 +28,6 @@ export const ListingDetailsDialog = ({
   onCall,
   onWhatsApp,
 }: ListingDetailsDialogProps) => {
-  const { bottom } = useSafeAreaInsets()
-
   if (!listing) {
     return null
   }
@@ -39,208 +35,204 @@ export const ListingDetailsDialog = ({
   return (
     <Modal
       visible
-      transparent
       animationType="slide"
-      presentationStyle="overFullScreen"
-      statusBarTranslucent
-      navigationBarTranslucent
+      presentationStyle="fullScreen"
       onRequestClose={onClose}
     >
-      <View
-        className="flex-1 justify-end bg-black/10"
-        style={{ direction: "rtl" }}
-      >
-        <Pressable
-          className="absolute inset-0"
-          accessibilityRole="button"
-          accessibilityLabel="إغلاق تفاصيل الإعلان"
-          onPress={onClose}
-        />
+      <SafeAreaView className="bg-background flex-1">
+        <DialogHeader onClose={onClose} />
 
-        <View
-          className="overflow-hidden rounded-t-[30px] bg-background"
-          style={{ maxHeight: "92%" }}
+        <ScrollView
+          contentContainerStyle={{ padding: 16, gap: 20 }}
+          showsVerticalScrollIndicator={false}
         >
-          <View className="relative h-12 items-center justify-center">
-            <View className="h-1.5 w-12 rounded-full bg-border" />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="إغلاق"
-              onPress={onClose}
-              className="absolute right-4 h-9 w-9 items-center justify-center rounded-full bg-secondary/70 active:bg-secondary"
-            >
-              <XIcon size={19} color="#2C3A26" strokeWidth={2.2} />
-            </Pressable>
+          <View className="gap-3">
+            <Text className="text-foreground text-2xl font-bold">
+              {listing.title}
+            </Text>
+            <Text className="text-money text-xl font-bold">
+              {listing.price} د.ع
+            </Text>
           </View>
 
-          <ScrollView
-            style={{ flexShrink: 1 }}
-            contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
-            showsVerticalScrollIndicator={false}
-          >
-            <View className="relative h-52 overflow-hidden rounded-2xl bg-secondary">
-              <Image
-                source={listing.image}
-                className="h-full w-full"
-                contentFit="cover"
-                transition={180}
-                cachePolicy="memory-disk"
-                accessibilityLabel={listing.title}
-              />
+          <FavoriteButton listing={listing} />
+          <ListingInformation listing={listing} />
 
-              <View className="absolute top-3 left-3 h-10 w-10 items-center justify-center rounded-full bg-white/95">
-                <HeartIcon size={20} color="#B42318" fill="#B42318" />
-              </View>
-
-              {listing.isVerified ? (
-                <View className="absolute top-3 right-3 flex-row items-center gap-1 rounded-full bg-primary px-3 py-1.5">
-                  <BadgeCheckIcon size={14} color="#FFFFFF" />
-                  <Text className="text-xs font-bold text-white">
-                    إعلان موثق
-                  </Text>
-                </View>
-              ) : null}
-
-              <View className="absolute right-3 bottom-3 flex-row items-center gap-1 rounded-full bg-black/60 px-2.5 py-1.5">
-                <CameraIcon size={13} color="#FFFFFF" />
-                <Text className="text-xs font-bold text-white">
-                  {listing.photoCount} صور
-                </Text>
-              </View>
-            </View>
-
-            <View className="mt-5 gap-2">
-              <Text className="text-2xl leading-8 font-bold text-foreground">
-                {listing.title}
-              </Text>
-              <View className="flex-row items-center gap-1.5">
-                <MapPinIcon size={14} color="#B42318" fill="#B42318" />
-                <Text className="text-sm text-muted-foreground">
-                  {listing.location} · {listing.publishedAt}
-                </Text>
-              </View>
-            </View>
-
-            <View className="mt-5 flex-row flex-wrap justify-between gap-y-3">
-              {listing.attributes.map((attribute) => (
-                <View
-                  key={attribute.label}
-                  className="w-[48.5%] gap-1 rounded-2xl border border-border bg-card px-4 py-3"
-                >
-                  <Text className="text-xs text-muted-foreground">
-                    {attribute.label}
-                  </Text>
-                  <Text className="text-base font-bold text-card-foreground">
-                    {attribute.value}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            <View className="mt-5 rounded-2xl bg-secondary/45 p-4">
-              <Text className="text-sm font-bold text-foreground">
-                عن الإعلان
-              </Text>
-              <Text className="mt-2 text-sm leading-6 text-muted-foreground">
-                {listing.description}
-              </Text>
-            </View>
-
-            <View className="mt-5 flex-row items-center justify-between rounded-2xl bg-primary px-4 py-4">
-              <Text className="text-sm font-medium text-primary-foreground/80">
-                السعر المطلوب
-              </Text>
-              <Text className="text-xl font-bold text-primary-foreground">
-                {listing.price}
-              </Text>
-            </View>
-
-            <View className="mt-5 flex-row items-center gap-3 rounded-2xl border border-border bg-card p-4">
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-primary">
-                <Text className="text-lg font-bold text-primary-foreground">
-                  {listing.seller.initials}
-                </Text>
-              </View>
-              <View className="flex-1 gap-0.5">
-                <View className="flex-row items-center gap-1">
-                  <Text className="font-bold text-card-foreground">
-                    {listing.seller.name}
-                  </Text>
-                  <ShieldCheckIcon size={15} color="#4F6C4E" />
-                </View>
-                <Text className="text-sm text-muted-foreground">
-                  {listing.seller.phone}
-                </Text>
-              </View>
-              <View className="rounded-full bg-secondary px-2.5 py-1">
-                <Text className="text-[11px] font-bold text-muted-foreground">
-                  بائع موثق
-                </Text>
-              </View>
-            </View>
-          </ScrollView>
-
-          <View
-            className="gap-2 border-t border-border bg-background px-4 pt-3"
-            style={{ paddingBottom: Math.max(bottom, 16) }}
-          >
-            {listing.isOwnedByCurrentUser ? (
-              <>
-                <Pressable
-                  accessibilityRole="button"
-                  className="h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:bg-primary/90"
-                >
-                  <PencilLineIcon size={19} color="#FFFFFF" />
-                  <Text className="text-base font-bold text-primary-foreground">
-                    تعديل الإعلان
-                  </Text>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
-                  className="h-12 flex-row items-center justify-center gap-2 rounded-2xl border border-border bg-card active:bg-secondary/40"
-                >
-                  <PauseCircleIcon size={18} color="#3B5037" />
-                  <Text className="font-bold text-muted-foreground">
-                    إيقاف الإعلان مؤقتاً
-                  </Text>
-                </Pressable>
-              </>
-            ) : (
-              <>
-                <Pressable
-                  accessibilityRole="button"
-                  onPress={() => onMessage?.(listing)}
-                  className="h-14 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:bg-primary/90"
-                >
-                  <MessageCircleMoreIcon size={19} color="#FFFFFF" />
-                  <Text className="text-base font-bold text-primary-foreground">
-                    مراسلة البائع داخل التطبيق
-                  </Text>
-                </Pressable>
-
-                <View className="flex-row gap-2">
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => onCall?.(listing)}
-                    className="h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-primary bg-card active:bg-secondary/40"
-                  >
-                    <PhoneIcon size={17} color="#4F6C4E" />
-                    <Text className="font-bold text-primary">اتصال</Text>
-                  </Pressable>
-                  <Pressable
-                    accessibilityRole="button"
-                    onPress={() => onWhatsApp?.(listing)}
-                    className="border-success h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl border bg-card active:bg-secondary/40"
-                  >
-                    <MessageCircleMoreIcon size={17} color="#16A34A" />
-                    <Text className="text-success font-bold">واتساب</Text>
-                  </Pressable>
-                </View>
-              </>
-            )}
+          <View className="gap-2">
+            <Text className="text-foreground text-base font-bold">
+              وصف الإعلان
+            </Text>
+            <Text className="text-muted-foreground leading-6">
+              {listing.description}
+            </Text>
           </View>
-        </View>
-      </View>
+        </ScrollView>
+
+        <ListingActions
+          listing={listing}
+          onMessage={onMessage}
+          onCall={onCall}
+          onWhatsApp={onWhatsApp}
+        />
+      </SafeAreaView>
     </Modal>
   )
 }
+
+const DialogHeader = ({ onClose }: { onClose: () => void }) => (
+  <View className="border-border flex-row items-center justify-between border-b px-4 py-3">
+    <Text className="text-foreground text-lg font-bold">تفاصيل الإعلان</Text>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="إغلاق تفاصيل الإعلان"
+      onPress={onClose}
+      className="h-10 w-10 items-center justify-center"
+    >
+      <XIcon size={22} color="#2C3A26" />
+    </Pressable>
+  </View>
+)
+
+const FavoriteButton = ({ listing }: { listing: Listing }) => {
+  const { isFavorite, isPending, toggleFavorite } = useListingFavorite(listing)
+  const scale = useSharedValue(1)
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }))
+
+  const handlePress = () => {
+    if (isPending) {
+      return
+    }
+
+    scale.value = withSequence(
+      withTiming(0.96, {
+        duration: 80,
+        easing: Easing.out(Easing.quad),
+      }),
+      withSpring(1.03, { damping: 11, stiffness: 220 }),
+      withSpring(1, { damping: 13, stiffness: 200 })
+    )
+    toggleFavorite()
+  }
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <Pressable
+        disabled={isPending}
+        accessibilityRole="button"
+        accessibilityLabel={
+          isFavorite ? "إزالة من المفضلة" : "إضافة إلى المفضلة"
+        }
+        accessibilityState={{ selected: isFavorite, busy: isPending }}
+        onPress={handlePress}
+        className={
+          isFavorite
+            ? "border-destructive bg-destructive/5 h-12 flex-row items-center justify-center gap-2 rounded-lg border"
+            : "border-border h-12 flex-row items-center justify-center gap-2 rounded-lg border"
+        }
+      >
+        <HeartIcon
+          size={19}
+          color="#B42318"
+          fill={isFavorite ? "#B42318" : "transparent"}
+        />
+        <Text className="text-foreground font-bold">
+          {isFavorite ? "محفوظ في المفضلة" : "إضافة إلى المفضلة"}
+        </Text>
+      </Pressable>
+    </Animated.View>
+  )
+}
+
+const ListingInformation = ({ listing }: { listing: Listing }) => {
+  const animal = IRAQI_LIVESTOCK_ANIMALS.find(
+    ({ id }) => id === listing.animalType
+  )
+  const purpose = LIVESTOCK_PURPOSES.find(
+    ({ id }) => id === listing.intendedUse
+  )
+
+  return (
+    <View>
+      <DetailRow label="النوع" value={animal?.nameAr ?? listing.animalType} />
+      <DetailRow label="العمر" value={listing.animalAge} />
+      <DetailRow
+        label="الغرض"
+        value={purpose?.labelAr ?? listing.intendedUse}
+      />
+      <DetailRow label="المحافظة" value={listing.state} />
+      <DetailRow label="رقم واتساب" value={listing.whatsappPhoneNo} />
+      <DetailRow
+        label="المرفقات"
+        value={listing.attachments ? "متوفرة" : "لا توجد"}
+      />
+      <DetailRow
+        label="تاريخ النشر"
+        value={new Date(listing.createdAt).toLocaleDateString("ar-IQ")}
+      />
+    </View>
+  )
+}
+
+const DetailRow = ({ label, value }: { label: string; value: string }) => (
+  <View className="border-border flex-row justify-between gap-4 border-b py-3">
+    <Text className="text-muted-foreground">{label}</Text>
+    <Text className="text-foreground flex-1 text-left font-medium">
+      {value}
+    </Text>
+  </View>
+)
+
+type ListingActionsProps = {
+  listing: Listing
+  onMessage?: (listing: Listing) => void
+  onCall?: (listing: Listing) => void
+  onWhatsApp?: (listing: Listing) => void
+}
+
+const ListingActions = ({
+  listing,
+  onMessage,
+  onCall,
+  onWhatsApp,
+}: ListingActionsProps) => {
+  if (!onMessage && !onCall && !onWhatsApp) {
+    return null
+  }
+
+  return (
+    <View className="border-border gap-2 border-t p-4">
+      {onMessage ? (
+        <ActionButton
+          label="مراسلة البائع"
+          onPress={() => onMessage(listing)}
+        />
+      ) : null}
+      <View className="flex-row gap-2">
+        {onCall ? (
+          <ActionButton label="اتصال" onPress={() => onCall(listing)} />
+        ) : null}
+        {onWhatsApp ? (
+          <ActionButton label="واتساب" onPress={() => onWhatsApp(listing)} />
+        ) : null}
+      </View>
+    </View>
+  )
+}
+
+const ActionButton = ({
+  label,
+  onPress,
+}: {
+  label: string
+  onPress: () => void
+}) => (
+  <Pressable
+    accessibilityRole="button"
+    onPress={onPress}
+    className="bg-primary h-12 flex-1 items-center justify-center rounded-lg"
+  >
+    <Text className="text-primary-foreground font-bold">{label}</Text>
+  </Pressable>
+)

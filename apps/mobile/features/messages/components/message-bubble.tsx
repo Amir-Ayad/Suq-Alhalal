@@ -12,8 +12,8 @@ export const MessageBubble = ({ message }: MessageBubbleProps) => {
       <View
         className={
           message.isMine
-            ? "max-w-[82%] rounded-2xl rounded-tr-md bg-primary px-4 py-3"
-            : "max-w-[82%] rounded-2xl rounded-tl-md border border-border bg-card px-4 py-3"
+            ? "max-w-[82%] rounded-2xl rounded-se-md bg-primary px-4 py-3"
+            : "max-w-[82%] rounded-2xl rounded-ss-md border border-border bg-card px-4 py-3"
         }
       >
         <Text

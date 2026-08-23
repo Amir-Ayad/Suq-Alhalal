@@ -1,11 +1,13 @@
-import { OnboardingProvider, useOnboarding } from "@/features/onboarding"
 import { ListingDetailsDialogProvider } from "@/components/listing-details-dialog"
+import { OnboardingProvider, useOnboarding } from "@/features/onboarding"
 import "@/styles/global.css"
 
+import { AuthProvider, useAuth } from "@/providers/auth-provider"
+import { QueryProvider } from "@/providers/query-provider"
 import { useFonts } from "expo-font"
 import { SplashScreen, Stack } from "expo-router"
 import { useEffect } from "react"
-import { Platform } from "react-native"
+import { I18nManager, Platform } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
 
@@ -24,30 +26,38 @@ SplashScreen.preventAutoHideAsync()
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(webFonts)
-
   if (!fontsLoaded && !fontError) return null
+
+  I18nManager.allowRTL(true)
+  I18nManager.forceRTL(true)
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <SafeAreaProvider>
-        <ListingDetailsDialogProvider>
-          <OnboardingProvider>
-            <SafeAreaView
-              className="flex-1"
-              style={{ direction: "rtl" }}
-              edges={["top", "left", "right"]}
-            >
-              <RootNavigator />
-            </SafeAreaView>
-          </OnboardingProvider>
-        </ListingDetailsDialogProvider>
-      </SafeAreaProvider>
+      <QueryProvider>
+        <AuthProvider>
+          <SafeAreaProvider>
+            <ListingDetailsDialogProvider>
+              <OnboardingProvider>
+                <SafeAreaView
+                  className="flex-1"
+                  edges={["top", "left", "right", "bottom"]}
+                >
+                  <RootNavigator />
+                </SafeAreaView>
+              </OnboardingProvider>
+            </ListingDetailsDialogProvider>
+          </SafeAreaProvider>
+        </AuthProvider>
+      </QueryProvider>
     </GestureHandlerRootView>
   )
 }
 
 function RootNavigator() {
-  const { isLoading, hasCompleted } = useOnboarding()
+  const { isLoading: isOnboardingLoading, hasCompleted } = useOnboarding()
+  const { isLoading: isAuthLoading, isAuthenticated } = useAuth()
+
+  const isLoading = isOnboardingLoading || isAuthLoading
 
   useEffect(() => {
     if (!isLoading) {
@@ -63,10 +73,13 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!hasCompleted}>
         <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={hasCompleted && !isAuthenticated}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
 
-      <Stack.Protected guard={hasCompleted}>
+      <Stack.Protected guard={hasCompleted && isAuthenticated}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
     </Stack>

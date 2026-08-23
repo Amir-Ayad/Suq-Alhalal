@@ -1,5 +1,5 @@
 import { Link } from "expo-router"
-import { ChevronLeftIcon } from "lucide-react-native"
+import { ChevronRightIcon } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 
 export const MyListingsHeader = () => {
@@ -11,7 +11,7 @@ export const MyListingsHeader = () => {
           accessibilityLabel="الرجوع إلى الحساب"
           className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card active:bg-secondary/40"
         >
-          <ChevronLeftIcon size={19} color="#2C3A26" strokeWidth={2.2} />
+          <ChevronRightIcon size={19} color="#2C3A26" strokeWidth={2.2} />
         </Pressable>
       </Link>
       <View>

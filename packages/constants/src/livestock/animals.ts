@@ -1,43 +1,56 @@
+export const IRAQI_ANIMAL_IDS = [
+  "sheep",
+  "goat",
+  "cattle",
+  "buffalo",
+  "camel",
+  "donkey",
+] as const
+
+export type IraqiAnimalId = (typeof IRAQI_ANIMAL_IDS)[number]
+
+export type IraqiAnimal = {
+  id: IraqiAnimalId | "all"
+  nameEn: string
+  nameAr: string
+  icon?: IraqiAnimalId
+}
+
 export const IRAQI_LIVESTOCK_ANIMALS = [
   {
     id: "sheep",
     nameEn: "Sheep",
     nameAr: "أغنام",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:sheep.svg",
+    icon: "sheep",
   },
   {
     id: "goat",
     nameEn: "Goat",
     nameAr: "ماعز",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:goat.svg",
+    icon: "goat",
   },
   {
     id: "cattle",
     nameEn: "Cattle",
     nameAr: "أبقار",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:cow.svg",
+    icon: "cattle",
   },
   {
     id: "buffalo",
     nameEn: "Water Buffalo",
     nameAr: "جاموس",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:ox.svg",
+    icon: "buffalo",
   },
   {
     id: "camel",
     nameEn: "Camel",
     nameAr: "إبل / جمال",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:camel.svg",
+    icon: "camel",
   },
   {
     id: "donkey",
     nameEn: "Donkey",
     nameAr: "حمير",
-    iconUrl: "https://api.iconify.design/fluent-emoji-flat:donkey.svg",
+    icon: "donkey",
   },
-] as const
-
-export type IraqiAnimalId = (typeof IRAQI_LIVESTOCK_ANIMALS)[number]["id"]
-export const IRAQI_ANIMAL_IDS = IRAQI_LIVESTOCK_ANIMALS.map(
-  (animal) => animal.id
-) as [IraqiAnimalId, ...IraqiAnimalId[]]
+] as const satisfies readonly IraqiAnimal[]

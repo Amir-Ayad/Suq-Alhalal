@@ -1,3 +1,3 @@
 export * from "./Otp"
-export * from "./PhoneLogin"
+export * from "./Login"
 export * from "./Signup"

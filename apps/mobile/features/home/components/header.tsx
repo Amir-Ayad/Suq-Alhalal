@@ -1,16 +1,20 @@
 import { logoIconPrimarySvg as LogoIcon } from "@repo/ui/assets"
 import { ThemesLightColorForeground } from "@repo/ui/native"
+import { Link } from "expo-router"
 import { BellIcon } from "lucide-react-native"
 import { Text, View } from "react-native"
 
 export const Header = () => {
   return (
-    <View
-      className="h-16 flex-row items-center justify-between px-4"
-      style={{ direction: "ltr" }}
-    >
+    <View className="h-16 flex-row items-center justify-between px-4">
+      <Link href={"/"}>
+        <View className="flex-row items-center gap-2">
+          <LogoIcon width={44} height={44} />
+          <Text className="text-foreground text-xl font-bold">سوق الحلال</Text>
+        </View>
+      </Link>
       <View
-        className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
+        className="border-border bg-card h-10 w-10 items-center justify-center rounded-full border opacity-50"
         style={{
           shadowColor: "#2C3A26",
           shadowOffset: { width: 0, height: 2 },
@@ -24,11 +28,6 @@ export const Header = () => {
           color={ThemesLightColorForeground}
           strokeWidth={2}
         />
-      </View>
-
-      <View className="flex-row items-center gap-2">
-        <Text className="text-xl font-bold text-foreground">سوق الحلال</Text>
-        <LogoIcon width={34} height={34} />
       </View>
     </View>
   )

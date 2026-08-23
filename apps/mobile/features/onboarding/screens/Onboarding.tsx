@@ -10,8 +10,7 @@ import {
 import { scheduleOnRN } from "react-native-worklets"
 
 import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
-import { useRouter } from "expo-router"
-import { ArrowRight } from "lucide-react-native"
+import { ArrowLeft } from "lucide-react-native"
 import { useOnboarding } from "../providers"
 
 type OnboardingSlide = {
@@ -52,7 +51,7 @@ export function Onboarding() {
   const progress = useSharedValue(0)
   const [activeIndex, setActiveIndex] = useState(0)
   const [isCompleting, setIsCompleting] = useState(false)
-  const router = useRouter()
+  const { complete } = useOnboarding()
 
   const carouselWidth = Math.min(width, 560)
   const illustrationSize = Math.min(carouselWidth - 64, 360)
@@ -78,7 +77,7 @@ export function Onboarding() {
     setIsCompleting(true)
 
     try {
-      router.replace("/login")
+      await complete()
     } finally {
       setIsCompleting(false)
     }
@@ -166,7 +165,7 @@ export function Onboarding() {
           onPress={handlePrimaryAction}
         >
           <View className="flex flex-row items-center gap-2">
-            <ArrowRight color={ThemesLightColorPrimaryForeground} size={18} />
+            <ArrowLeft color={ThemesLightColorPrimaryForeground} size={18} />
             <Text className="text-primary-foreground text-base font-bold">
               {isLastSlide ? "ابدأ الآن" : "التالي"}
             </Text>

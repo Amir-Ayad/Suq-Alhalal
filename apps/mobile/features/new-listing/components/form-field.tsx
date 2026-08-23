@@ -29,7 +29,6 @@ export const FormField = ({
 
       <Input
         className={`h-14 rounded-xl border-border px-4 text-base ${className ?? ""}`}
-        textAlign="right"
         {...props}
       />
     </View>

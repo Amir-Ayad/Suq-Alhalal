@@ -1,7 +1,7 @@
 import { DB_CONSTRAINTS } from "@repo/constants"
 import { authSessions, Database, users } from "@repo/database"
 import { signupSchema, SignupSchemaInput } from "@repo/validation"
-import { and, eq, isNull } from "drizzle-orm"
+import { and, eq, getTableColumns, isNull } from "drizzle-orm"
 import { REFRESH_TTL_MS } from "../../../auth/refreshCookie.js"
 import {
   createRefreshToken,
@@ -59,7 +59,7 @@ export class AuthService {
       }
 
       const [user] = await tx
-        .select({ id: users.id, role: users.role })
+        .select({ ...getTableColumns(users) })
         .from(users)
         .where(eq(users.id, session.userId))
         .limit(1)

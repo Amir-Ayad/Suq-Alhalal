@@ -39,7 +39,6 @@ export const OTP = () => {
 
         <View
           className="relative mt-4 flex-row justify-center gap-3"
-          style={{ direction: "ltr" }}
           onTouchEnd={() => inputRef.current?.focus()}
         >
           {Array.from({ length: OTP_LENGTH }, (_, index) => {

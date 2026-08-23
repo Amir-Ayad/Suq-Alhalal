@@ -15,9 +15,18 @@ export class ListingsController {
     req: FastifyRequest<{ Querystring: GetAllListingsParams }>,
     reply: FastifyReply
   ) => {
-    const { limit, page, listings, total } = await this.listingsService.getAll(
-      req.query
-    )
+    const token = req.headers?.authorization
+    if (token) {
+      try {
+        await req.jwtVerify()
+      } catch (error) {
+        throw HttpError.unauthorized("المصادقة مطلوبة", "UNAUTHORIZED")
+      }
+    }
+    const { limit, page, listings, total } = await this.listingsService.getAll({
+      ...req.query,
+      userId: req?.user?.sub,
+    })
     reply.status(200).send(paginatedResponse(listings, total, { page, limit }))
   }
 

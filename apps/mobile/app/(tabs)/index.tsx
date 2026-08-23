@@ -1,5 +1,1 @@
-import { HomeScreen } from "@/features/home"
-
-export default function Home() {
-  return <HomeScreen />
-}
+export { HomeScreen as default } from "@/features/home"

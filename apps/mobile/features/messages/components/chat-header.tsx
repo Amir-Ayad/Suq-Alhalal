@@ -1,5 +1,5 @@
 import { Link } from "expo-router"
-import { ChevronLeftIcon, MoreHorizontalIcon } from "lucide-react-native"
+import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 
 type ChatHeaderProps = {
@@ -17,7 +17,7 @@ export const ChatHeader = ({ name, initials, isOnline }: ChatHeaderProps) => {
           accessibilityLabel="الرجوع إلى الرسائل"
           className="h-10 w-10 items-center justify-center rounded-full border border-border bg-card"
         >
-          <ChevronLeftIcon size={20} color="#2C3A26" strokeWidth={2} />
+          <ChevronRightIcon size={20} color="#2C3A26" strokeWidth={2} />
         </Pressable>
       </Link>
 

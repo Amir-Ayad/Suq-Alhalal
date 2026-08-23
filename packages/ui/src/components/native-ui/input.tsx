@@ -1,34 +1,101 @@
-import { Platform, TextInput } from "react-native"
+import { cva, type VariantProps } from "class-variance-authority"
+import { type ElementType, useState } from "react"
+import type { ColorValue } from "react-native"
+import { TextInput, View } from "react-native"
 import { cn } from "../../lib/utils"
+import { ThemesLightColorPrimary } from "../../tokens/dist/tokens"
+
+type InputVariantProps = {
+  variant?: "default" | "success" | "error" | null
+}
+
+const inputVariants: (props?: InputVariantProps) => string = cva(
+  "h-14 w-full flex-row items-center gap-3 rounded-xl border bg-card px-4 shadow-sm shadow-black/5",
+  {
+    variants: {
+      variant: {
+        default: "border-border",
+        success: "border-primary",
+        error: "border-destructive",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+type InputIconProps = {
+  color?: ColorValue
+  size?: number | string
+  strokeWidth?: number
+}
+
+type InputProps = React.ComponentProps<typeof TextInput> &
+  VariantProps<typeof inputVariants> & {
+    icon?: ElementType<InputIconProps>
+    iconProps?: InputIconProps
+    iconPosition?: "right" | "left"
+  }
+
+const defaultIconProps = {
+  color: ThemesLightColorPrimary,
+  size: 20,
+  strokeWidth: 2,
+} satisfies InputIconProps
 
 function Input({
   className,
+  variant,
+  editable,
+  onBlur,
+  icon,
+  iconProps,
+  onFocus,
+  iconPosition = "right",
   ...props
-}: React.ComponentProps<typeof TextInput> & React.RefAttributes<TextInput>) {
+}: InputProps) {
+  const [isFocused, setIsFocused] = useState(false)
+  const Icon = icon
+
   return (
-    <TextInput
+    <View
       className={cn(
-        "flex h-14 w-full min-w-0 flex-row items-center rounded-md border border-input bg-background px-3 py-1 text-xl leading-5 text-foreground shadow-sm shadow-black/5 focus:border-primary sm:h-9 dark:bg-input/30",
-        props.editable === false &&
-          cn(
-            "opacity-50",
-            Platform.select({
-              web: "disabled:pointer-events-none disabled:cursor-not-allowed",
-            })
-          ),
-        Platform.select({
-          web: cn(
-            "transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground md:text-sm",
-            "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-            "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40"
-          ),
-          native: "placeholder:text-muted-foreground/50",
-        }),
+        inputVariants({ variant }),
+        isFocused && variant !== "error" && "border-ring",
+        editable === false && "opacity-50",
         className
       )}
-      {...props}
-    />
+    >
+      {Icon
+        ? iconPosition == "right" && (
+            <Icon {...defaultIconProps} {...iconProps} />
+          )
+        : null}
+      <TextInput
+        {...props}
+        editable={editable}
+        onBlur={(event) => {
+          setIsFocused(false)
+          onBlur?.(event)
+        }}
+        onFocus={(event) => {
+          setIsFocused(true)
+          onFocus?.(event)
+        }}
+        textAlignVertical={
+          props.textAlignVertical ?? (props.multiline ? "top" : "center")
+        }
+        className="min-w-0 flex-1 self-stretch p-0 text-lg leading-0! text-foreground placeholder:text-muted-foreground"
+      />
+      {Icon
+        ? iconPosition == "left" && (
+            <Icon {...defaultIconProps} {...iconProps} />
+          )
+        : null}
+    </View>
   )
 }
 
-export { Input }
+export { Input, inputVariants }
+export type { InputIconProps, InputProps }

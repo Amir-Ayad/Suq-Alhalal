@@ -23,7 +23,7 @@ export const ConversationItem = ({ conversation }: ConversationItemProps) => {
               {conversation.initials}
             </Text>
             {conversation.isOnline ? (
-              <View className="bg-success absolute right-0 bottom-0 h-4 w-4 rounded-full border-2 border-white" />
+              <View className="bg-success absolute bottom-0 end-0 h-4 w-4 rounded-full border-2 border-white" />
             ) : null}
           </View>
 

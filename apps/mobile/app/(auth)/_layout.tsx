@@ -4,18 +4,29 @@ import { LoginSchema, LoginSchemaInput } from "@repo/validation"
 import { Stack } from "expo-router"
 import { FormProvider, useForm } from "react-hook-form"
 
+export const unstable_settings = {
+  initialRouteName: "login",
+}
+
 export default function AuthLayout() {
   const form = useForm<LoginSchemaInput>({
     resolver: zodResolver(LoginSchema),
+    defaultValues: { phoneNumber: "" },
+    mode: "onSubmit",
   })
+
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <AuthStepsProvider>
-        <FormProvider {...form}>
+    <AuthStepsProvider>
+      <FormProvider {...form}>
+        <Stack screenOptions={{ headerShown: false }}>
           <Stack.Screen name="login" />
-          <Stack.Screen name="otp" />
-        </FormProvider>
-      </AuthStepsProvider>
-    </Stack>
+
+          <Stack.Protected guard={false}>
+            <Stack.Screen name="otp" />
+            <Stack.Screen name="signup" />
+          </Stack.Protected>
+        </Stack>
+      </FormProvider>
+    </AuthStepsProvider>
   )
 }

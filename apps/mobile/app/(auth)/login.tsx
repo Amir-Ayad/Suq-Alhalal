@@ -1,1 +1,1 @@
-export { PhoneLogin as default } from "@/features/auth"
+export { Login as default } from "@/features/auth"

@@ -1,5 +1,6 @@
 export * from "./conversations"
 export * from "./database"
+export * from "./favorites"
 export * from "./listings"
 export * from "./response"
 export * from "./users"

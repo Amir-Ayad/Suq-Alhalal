@@ -10,4 +10,9 @@ export default function authRoutes(app: FastifyInstance) {
   app.post("/signup", authController.signup)
   app.post("/refresh", authController.refresh)
   app.post("/logout", authController.logout)
+
+  app.post("/mobile/login", authController.mobileLogin)
+  app.post("/mobile/signup", authController.mobileSignup)
+  app.post("/mobile/refresh", authController.mobileRefresh)
+  app.post("/mobile/logout", authController.mobileLogout)
 }

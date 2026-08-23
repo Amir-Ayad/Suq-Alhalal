@@ -1,12 +1,16 @@
+import { Listing } from "@repo/types"
 import { View } from "react-native"
-import { ListingCard, type Listing } from "./listing-card"
+import { ListingCard } from "./listing-card"
 
 type ListingsGridProps = {
   listings: Listing[]
   onListingPress?: (listing: Listing) => void
 }
 
-export const ListingsGrid = ({ listings, onListingPress }: ListingsGridProps) => {
+export const ListingsGrid = ({
+  listings,
+  onListingPress,
+}: ListingsGridProps) => {
   return (
     <View className="flex-row flex-wrap justify-between gap-y-3">
       {listings.map((listing) => (

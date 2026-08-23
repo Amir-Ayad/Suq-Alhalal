@@ -1,4 +1,4 @@
-import { Database, listings } from "@repo/database"
+import { Database, favorites, listings } from "@repo/database"
 import { GetAllListingsParams } from "@repo/types"
 import {
   CreateListingInput,
@@ -7,7 +7,7 @@ import {
   UpdateListingInput,
   updateListingSchema,
 } from "@repo/validation"
-import { and, count, desc, eq, SQL } from "drizzle-orm"
+import { and, count, desc, eq, getTableColumns, sql, SQL } from "drizzle-orm"
 import { handleDatabaseError } from "../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../errors/http.js"
 import { paginate } from "../../../utils/response.util.js"
@@ -16,10 +16,12 @@ export class ListingsService {
   constructor(private readonly db: Database) {}
 
   getAll = async ({
-    filters,
+    animalType,
+    search,
     limit: itemsLimit,
     page,
-  }: GetAllListingsParams) => {
+    userId,
+  }: GetAllListingsParams & { userId?: string }) => {
     // 1. Validate pagination query params, compute limit/offset from them
     const paginationParsed = paginationQuerySchema.safeParse({
       limit: itemsLimit,
@@ -29,6 +31,7 @@ export class ListingsService {
       throw HttpError.fromZod(paginationParsed.error, "Pagination error!")
     }
     const { limit, offset } = paginate(paginationParsed.data)
+    const filters = { search, animalType }
 
     // 2. Build filter conditions from the optional filters passed in
     const conditions: SQL[] = []
@@ -39,12 +42,19 @@ export class ListingsService {
         conditions.push(eq(listings.description, filters.search))
     }
     const whereClause = and(...conditions)
+    const favoriteJoin = userId
+      ? and(eq(favorites.listingId, listings.id), eq(favorites.userId, userId))
+      : sql`false`
 
     // 3. Query with the filter, sorted consistently, applying limit/offset,
     const [allListings, [total]] = await Promise.all([
       this.db
-        .select()
+        .select({
+          ...getTableColumns(listings),
+          isFavorite: sql<boolean>`${favorites.id} IS NOT NULL`,
+        })
         .from(listings)
+        .leftJoin(favorites, favoriteJoin)
         .where(whereClause)
         .orderBy(desc(listings.createdAt))
         .limit(limit)

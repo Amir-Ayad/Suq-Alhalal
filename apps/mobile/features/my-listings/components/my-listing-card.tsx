@@ -26,7 +26,7 @@ export const MyListingCard = ({ listing, onPress }: MyListingCardProps) => {
       accessibilityRole="button"
       accessibilityLabel={`عرض تفاصيل ${listing.title}`}
       onPress={onPress}
-      className="overflow-hidden rounded-2xl border border-border bg-card p-3 active:bg-secondary/20"
+      className="border-border bg-card active:bg-secondary/20 overflow-hidden rounded-2xl border p-3"
       style={{
         shadowColor: "#2C3A26",
         shadowOffset: { width: 0, height: 3 },
@@ -38,7 +38,7 @@ export const MyListingCard = ({ listing, onPress }: MyListingCardProps) => {
       <View className="flex-row gap-3">
         <Image
           source={listing.image}
-          className="h-24 w-24 rounded-xl bg-secondary"
+          className="bg-secondary h-24 w-24 rounded-xl"
           contentFit="cover"
           transition={180}
           cachePolicy="memory-disk"
@@ -48,17 +48,17 @@ export const MyListingCard = ({ listing, onPress }: MyListingCardProps) => {
         <View className="min-w-0 flex-1 py-0.5">
           <View className="flex-row items-start justify-between gap-2">
             <Text
-              className="flex-1 text-base leading-6 font-bold text-card-foreground"
+              className="text-card-foreground flex-1 text-base font-bold leading-6"
               numberOfLines={2}
             >
               {listing.title}
             </Text>
-            <View className="h-8 w-8 items-center justify-center rounded-full bg-secondary/60">
+            <View className="bg-secondary/60 h-8 w-8 items-center justify-center rounded-full">
               <MoreVerticalIcon size={17} color="#3B5037" />
             </View>
           </View>
 
-          <Text className="mt-auto text-base font-bold text-destructive">
+          <Text className="text-money mt-auto text-base font-bold">
             {listing.price}
           </Text>
 
@@ -68,23 +68,23 @@ export const MyListingCard = ({ listing, onPress }: MyListingCardProps) => {
                 isActive ? "bg-success" : "bg-[#D49A29]"
               }`}
             />
-            <Text className="text-xs font-medium text-muted-foreground">
+            <Text className="text-muted-foreground text-xs font-medium">
               {isActive ? "نشط" : "متوقف مؤقتاً"}
             </Text>
           </View>
         </View>
       </View>
 
-      <View className="mt-3 flex-row items-center gap-5 border-t border-border pt-3">
+      <View className="border-border mt-3 flex-row items-center gap-5 border-t pt-3">
         <View className="flex-row items-center gap-1.5">
           <EyeIcon size={15} color="#3B5037" />
-          <Text className="text-xs text-muted-foreground">
+          <Text className="text-muted-foreground text-xs">
             {listing.views} مشاهدة
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
           <MessageCircleMoreIcon size={15} color="#3B5037" />
-          <Text className="text-xs text-muted-foreground">
+          <Text className="text-muted-foreground text-xs">
             {listing.messages} رسائل
           </Text>
         </View>

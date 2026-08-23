@@ -22,11 +22,10 @@ export const ChatComposer = () => {
 
         <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-2xl border border-border bg-card px-3 py-1.5">
           <TextInput
-            className="max-h-28 min-h-9 flex-1 text-right text-[15px] text-foreground"
+            className="max-h-28 min-h-9 flex-1 text-[15px] text-foreground"
             placeholder="اكتب رسالتك..."
             placeholderTextColor={ThemesLightColorMutedForeground}
             multiline
-            textAlign="right"
           />
 
           <Pressable

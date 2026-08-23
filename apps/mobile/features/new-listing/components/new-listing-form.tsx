@@ -1,4 +1,7 @@
-import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
+import {
+  ThemesLightColorMoney,
+  ThemesLightColorPrimaryForeground,
+} from "@repo/ui/native"
 import { Button } from "@repo/ui/native-ui"
 import {
   BadgeCheckIcon,
@@ -51,14 +54,14 @@ const FormSection = ({
   description,
   children,
 }: FormSectionProps) => (
-  <View className="gap-5 rounded-2xl border border-border bg-card p-4">
+  <View className="border-border bg-card gap-5 rounded-2xl border p-4">
     <View className="flex-row items-center gap-3">
-      <View className="h-10 w-10 items-center justify-center rounded-xl bg-secondary">
+      <View className="bg-secondary h-10 w-10 items-center justify-center rounded-xl">
         {icon}
       </View>
       <View className="flex-1">
-        <Text className="text-lg font-bold text-foreground">{title}</Text>
-        <Text className="text-xs text-muted-foreground">{description}</Text>
+        <Text className="text-foreground text-lg font-bold">{title}</Text>
+        <Text className="text-muted-foreground text-xs">{description}</Text>
       </View>
     </View>
     {children}
@@ -72,9 +75,9 @@ export const NewListingForm = () => {
 
   return (
     <View className="gap-4">
-      <View className="flex-row items-center gap-2 rounded-xl bg-secondary/40 px-3 py-2.5">
+      <View className="bg-secondary/40 flex-row items-center gap-2 rounded-xl px-3 py-2.5">
         <InfoIcon size={17} color="#4F6C4E" strokeWidth={2.2} />
-        <Text className="flex-1 text-xs leading-5 text-muted-foreground">
+        <Text className="text-muted-foreground flex-1 text-xs leading-5">
           الحقول المعلّمة بنجمة مطلوبة لنشر الإعلان
         </Text>
       </View>
@@ -104,7 +107,13 @@ export const NewListingForm = () => {
       </FormSection>
 
       <FormSection
-        icon={<CircleDollarSignIcon size={20} color="#4F6C4E" strokeWidth={2.2} />}
+        icon={
+          <CircleDollarSignIcon
+            size={20}
+            color={ThemesLightColorMoney}
+            strokeWidth={2.2}
+          />
+        }
         title="تفاصيل البيع"
         description="أضف السعر والموقع والمواصفات الأساسية"
       >
@@ -169,9 +178,9 @@ export const NewListingForm = () => {
             textAlignVertical="top"
             maxLength={500}
           />
-          <View className="flex-row items-start gap-2 rounded-xl bg-secondary/30 p-3">
+          <View className="bg-secondary/30 flex-row items-start gap-2 rounded-xl p-3">
             <MapPinIcon size={16} color="#4F6C4E" strokeWidth={2.2} />
-            <Text className="flex-1 text-xs leading-5 text-muted-foreground">
+            <Text className="text-muted-foreground flex-1 text-xs leading-5">
               سيظهر اسم المحافظة فقط. لن نعرض موقعك الدقيق للمشترين.
             </Text>
           </View>
@@ -191,7 +200,7 @@ export const NewListingForm = () => {
         نشر الإعلان
       </Button>
 
-      <Text className="px-4 text-center text-xs leading-5 text-muted-foreground">
+      <Text className="text-muted-foreground px-4 text-center text-xs leading-5">
         بالنشر، أنت تؤكد أن المعلومات والصور صحيحة وتخصك.
       </Text>
     </View>

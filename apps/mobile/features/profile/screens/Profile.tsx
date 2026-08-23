@@ -1,5 +1,4 @@
-import { useOnboarding } from "@/features/onboarding"
-import { useRouter } from "expo-router"
+import { useAuth } from "@/providers/auth-provider"
 import {
   BadgeCheckIcon,
   CircleHelpIcon,
@@ -17,13 +16,8 @@ import {
   ProfileMenuItem,
 } from "../components"
 
-type ProfileScreenProps = {
-  onLogout?: () => void
-}
-
-export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
-  const { reset } = useOnboarding()
-  const router = useRouter()
+export const ProfileScreen = () => {
+  const { logout } = useAuth()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
@@ -32,31 +26,28 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
     setIsLoggingOut(true)
 
     try {
-      await reset()
-      await onLogout?.()
-      router.replace("/(onboarding)/onboarding")
+      await logout()
     } finally {
       setIsLoggingOut(false)
     }
   }
 
   return (
-    <View className="flex-1 bg-background">
+    <View className="bg-background flex-1">
       <ProfileHeader />
-
       <ScrollView
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
         <ProfileIdentity />
 
         <View className="mt-7 gap-3 px-4">
-          <Text className="px-1 text-sm font-bold text-muted-foreground">
+          <Text className="text-muted-foreground px-1 text-sm font-bold">
             نشاطي
           </Text>
           <View
-            className="overflow-hidden rounded-2xl border border-border bg-card"
+            className="border-border bg-card overflow-hidden rounded-2xl border"
             style={{
               shadowColor: "#2C3A26",
               shadowOffset: { width: 0, height: 3 },
@@ -84,7 +75,7 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
               href="/(tabs)/messages"
               isLast
               badge={
-                <View className="min-w-7 items-center rounded-full bg-destructive px-2 py-1">
+                <View className="bg-destructive min-w-7 items-center rounded-full px-2 py-1">
                   <Text className="text-xs font-bold text-white">2</Text>
                 </View>
               }
@@ -93,18 +84,18 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
         </View>
 
         <View className="mt-6 gap-3 px-4">
-          <Text className="px-1 text-sm font-bold text-muted-foreground">
+          <Text className="text-muted-foreground px-1 text-sm font-bold">
             الحساب والدعم
           </Text>
-          <View className="overflow-hidden rounded-2xl border border-border bg-card">
+          <View className="border-border bg-card overflow-hidden rounded-2xl border">
             <ProfileMenuItem
               icon={BadgeCheckIcon}
               label="توثيق الحساب"
               description="عزّز ثقة المشترين بحساب موثق"
               href="/(tabs)/verification"
               badge={
-                <View className="rounded-full bg-secondary px-2.5 py-1">
-                  <Text className="text-[11px] font-bold text-muted-foreground">
+                <View className="bg-secondary rounded-full px-2.5 py-1">
+                  <Text className="text-muted-foreground text-[11px] font-bold">
                     غير موثق
                   </Text>
                 </View>
@@ -121,7 +112,7 @@ export const ProfileScreen = ({ onLogout }: ProfileScreenProps) => {
 
         <View className="mt-6 px-4">
           <LogoutButton onPress={handleLogout} isLoading={isLoggingOut} />
-          <Text className="mt-4 text-center text-xs text-muted-foreground">
+          <Text className="text-muted-foreground mt-4 text-center text-xs">
             سوق الحلال · الإصدار 1.0.0
           </Text>
         </View>

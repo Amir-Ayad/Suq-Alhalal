@@ -1,6 +1,11 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from "axios"
 import { ApiError } from "./api-error.js"
-import { AuthApi, ConversationsApi } from "./api/index.js"
+import {
+  AuthApi,
+  ConversationsApi,
+  FavoritesApi,
+  ListingsApi,
+} from "./api/index.js"
 import type { ApiErrorPayload, ApiResponse } from "./contracts.js"
 
 export type ApiClientOptions = {
@@ -16,6 +21,8 @@ export class ApiClient {
   readonly http: AxiosInstance
   readonly auth: AuthApi
   readonly conversations: ConversationsApi
+  readonly listings: ListingsApi
+  readonly favorites: FavoritesApi
 
   constructor(options: ApiClientOptions) {
     this.http = axios.create({
@@ -59,6 +66,8 @@ export class ApiClient {
 
     this.auth = new AuthApi(this)
     this.conversations = new ConversationsApi(this)
+    this.listings = new ListingsApi(this)
+    this.favorites = new FavoritesApi(this)
   }
 
   request = async <TResponse>(

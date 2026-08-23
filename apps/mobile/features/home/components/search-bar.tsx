@@ -20,7 +20,7 @@ export const SearchBar = () => {
         strokeWidth={2}
       />
       <Text
-        className="flex-1 text-right text-[15px] text-muted-foreground"
+        className="flex-1 text-[15px] text-muted-foreground"
         numberOfLines={1}
       >
         دور عن نوع أو محافظة...

@@ -21,7 +21,7 @@ export const ProfileImageField = ({ onPress }: ProfileImageFieldProps) => {
         <View className="h-24 w-24 items-center justify-center rounded-full border border-input bg-muted">
           <UserRoundIcon size={42} color={ThemesLightColorMutedForeground} />
         </View>
-        <View className="absolute bottom-0 left-0 h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-primary">
+        <View className="absolute bottom-0 start-0 h-8 w-8 items-center justify-center rounded-full border-2 border-background bg-primary">
           <CameraIcon size={15} color={ThemesLightColorPrimaryForeground} />
         </View>
       </View>

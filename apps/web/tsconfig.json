@@ -3,6 +3,7 @@
   "compilerOptions": {
     "paths": {
       "@/*": ["./*"],
+      "@repo/assets/*": ["../../packages/assets/src/*"],
       "@repo/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [
