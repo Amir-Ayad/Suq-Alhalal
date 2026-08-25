@@ -29,6 +29,10 @@ export const apiQueryKeys = {
   listings: {
     all: ["listings"] as const,
     list: (params: unknown) => ["listings", "list", params] as const,
+    mine: (params: unknown) => ["listings", "mine", params] as const,
+    mineInfinite: () => ["listings", "mine", "infinite"] as const,
+    create: () => ["listings", "create"] as const,
+    delete: () => ["listings", "delete"] as const,
   },
   favorites: {
     all: ["favorites"] as const,

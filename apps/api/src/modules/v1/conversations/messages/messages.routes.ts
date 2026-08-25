@@ -6,7 +6,11 @@ import { MessagesService } from "./messages.service.js"
 export default function messagesRoutes(app: FastifyInstance) {
   // Build this route group's dependencies from Fastify's database decorator.
   const service = new MessagesService(app.db)
-  const controller = new MessagesController(service)
+  const controller = new MessagesController(
+    service,
+    app.messageBroadcaster,
+    app.log
+  )
 
   // List messages visible to a conversation participant.
   app.get("/:conversationId/messages", {

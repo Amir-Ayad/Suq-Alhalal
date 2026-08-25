@@ -3,7 +3,11 @@ export * from "./navbar"
 export const hiddenTabRoutes = [
   {
     name: "messages/[id]",
-    options: { href: null, animation: "shift" },
+    options: {
+      href: null,
+      animation: "shift",
+      tabBarStyle: { display: "none" },
+    },
   },
   {
     name: "my-listings",

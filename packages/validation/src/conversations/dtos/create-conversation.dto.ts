@@ -1,9 +1,7 @@
 import { z } from "zod"
 
-const participantIdSchema = z.string().uuid("معرف المستخدم غير صالح")
-
 export const createConversationSchema = z.object({
-  participantIds: z.array(participantIdSchema).optional().default([]),
+  listingId: z.string().uuid("معرف الإعلان غير صالح"),
 })
 
 export type CreateConversationInput = z.input<typeof createConversationSchema>

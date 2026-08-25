@@ -1,13 +1,37 @@
-import type { Conversation } from "../data/conversations"
+import type { Conversation } from "@repo/types"
+import { ThemesLightColorMutedForeground } from "@repo/ui/native"
 import { Link } from "expo-router"
 import { ChevronLeftIcon } from "lucide-react-native"
 import { Pressable, Text, View } from "react-native"
 
 type ConversationItemProps = {
   conversation: Conversation
+  currentUserId: string
 }
 
-export const ConversationItem = ({ conversation }: ConversationItemProps) => {
+const formatTime = (value: string) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ""
+
+  const today = new Date()
+  const isToday = date.toDateString() === today.toDateString()
+
+  return isToday
+    ? date.toLocaleTimeString("ar-IQ", { hour: "numeric", minute: "2-digit" })
+    : date.toLocaleDateString("ar-IQ", { day: "numeric", month: "short" })
+}
+
+export const ConversationItem = ({
+  conversation,
+  currentUserId,
+}: ConversationItemProps) => {
+  const otherUser = conversation.participants?.find(
+    ({ userId }) => userId !== currentUserId
+  )?.user
+  const name = otherUser
+    ? `${otherUser.firstName} ${otherUser.lastName}`.trim()
+    : "مستخدم"
+
   return (
     <Link
       href={{
@@ -16,50 +40,42 @@ export const ConversationItem = ({ conversation }: ConversationItemProps) => {
       }}
       asChild
     >
-      <Pressable className="rounded-2xl border border-border bg-card p-4 active:bg-secondary/35">
+      <Pressable className="border-border bg-card active:bg-secondary/35 rounded-2xl border p-4">
         <View className="flex-row items-center gap-3">
-          <View className="relative h-14 w-14 items-center justify-center rounded-full bg-primary">
-            <Text className="text-xl font-bold text-primary-foreground">
-              {conversation.initials}
+          <View className="bg-primary h-14 w-14 items-center justify-center rounded-full">
+            <Text className="text-primary-foreground text-xl font-bold">
+              {name.charAt(0)}
             </Text>
-            {conversation.isOnline ? (
-              <View className="bg-success absolute bottom-0 end-0 h-4 w-4 rounded-full border-2 border-white" />
-            ) : null}
           </View>
 
           <View className="min-w-0 flex-1 gap-1">
             <View className="flex-row items-center justify-between gap-3">
-              <Text className="flex-1 text-base font-bold text-card-foreground">
-                {conversation.name}
+              <Text
+                className="text-card-foreground flex-1 text-base font-bold"
+                numberOfLines={1}
+              >
+                {name}
               </Text>
-              <Text className="text-[11px] text-muted-foreground">
-                {conversation.time}
+              <Text className="text-muted-foreground text-[11px]">
+                {formatTime(conversation.updatedAt)}
               </Text>
             </View>
 
             <Text
-              className="text-xs font-medium text-primary"
+              className="text-primary text-xs font-medium"
               numberOfLines={1}
             >
-              {conversation.listing}
+              {conversation.listing?.title ?? "إعلان غير متاح"}
             </Text>
 
             <View className="flex-row items-center justify-between gap-3">
-              <Text
-                className="flex-1 text-sm text-muted-foreground"
-                numberOfLines={1}
-              >
-                {conversation.lastMessage}
+              <Text className="text-muted-foreground flex-1 text-sm">
+                عرض المحادثة
               </Text>
-              {conversation.unreadCount ? (
-                <View className="min-w-6 items-center rounded-full bg-destructive px-1.5 py-0.5">
-                  <Text className="text-[11px] font-bold text-white">
-                    {conversation.unreadCount}
-                  </Text>
-                </View>
-              ) : (
-                <ChevronLeftIcon size={16} color="#3B5037" />
-              )}
+              <ChevronLeftIcon
+                size={16}
+                color={ThemesLightColorMutedForeground}
+              />
             </View>
           </View>
         </View>

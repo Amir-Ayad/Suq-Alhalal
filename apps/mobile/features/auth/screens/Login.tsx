@@ -58,6 +58,7 @@ export const Login = () => {
                   maxLength={11}
                   accessibilityLabel="رقم الهاتف"
                   variant={fieldState?.error?.message ? "error" : undefined}
+                  autoFocus
                 />
 
                 {fieldState.error?.message ? (

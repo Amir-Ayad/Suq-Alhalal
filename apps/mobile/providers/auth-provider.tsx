@@ -1,4 +1,4 @@
-import { api } from "@/lib/api"
+import { api, onSessionExpired } from "@/lib/api"
 import {
   getRefreshToken,
   removeAuthTokens,
@@ -60,24 +60,27 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   }
 
   useEffect(() => {
+    return onSessionExpired(() => {
+      queryClient.clear()
+      setUser(null)
+    })
+  }, [])
+
+  useEffect(() => {
     let isMounted = true
 
     const restoreSession = async () => {
       try {
-        console.log("AUTH-PROVIDER: Restore session reached.")
         const refreshToken = await getRefreshToken()
         if (!refreshToken) {
           await removeAuthTokens()
-          console.log("AUTH-PROVIDER: Invalid Session.")
           return
         }
         const session = await api.auth.mobileRefresh({ refreshToken })
         if (isMounted) {
-          console.log("AUTH-PROVIDER: Mounted and applying session.")
           await applySession(session)
         }
       } catch (error) {
-        console.log("Error.")
         const sessionIsInvalid =
           error instanceof ApiError &&
           (error.status === 400 || error.status === 401)

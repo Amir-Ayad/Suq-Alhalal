@@ -1,2 +1,2 @@
-export * from "./contracts.js"
-export * from "./websocket.plugin.js"
+export * from "./messages.js"
+export * from "./socket.js"

@@ -30,6 +30,19 @@ export class ListingsController {
     reply.status(200).send(paginatedResponse(listings, total, { page, limit }))
   }
 
+  getMine = async (
+    req: FastifyRequest<{ Querystring: GetAllListingsParams }>,
+    reply: FastifyReply
+  ) => {
+    const { limit, page, listings, total } = await this.listingsService.getMine(
+      {
+        ...req.query,
+        userId: req?.user?.sub,
+      }
+    )
+    reply.status(200).send(paginatedResponse(listings, total, { page, limit }))
+  }
+
   getOne = async (
     req: FastifyRequest<{ Params: { id: string } }>,
     reply: FastifyReply

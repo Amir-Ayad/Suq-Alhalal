@@ -6,7 +6,6 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string(),
   JWT_ISSUER: z.string(),
   JWT_AUDIENCE: z.string(),
-  JWT_EXPIRE: z.string(),
   JWT_REFRESH_EXPIRE: z.string(),
   PORT: z.string().optional(),
   CORS_ORIGINS: z

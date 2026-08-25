@@ -1,6 +1,7 @@
 import "@fastify/jwt"
 import { Database } from "@repo/database"
 import { UserRole } from "../auth/authorization.ts"
+import type { ConversationMessageBroadcaster } from "../realtime/messages.js"
 
 interface AuthUser {
   sub: string
@@ -18,7 +19,7 @@ declare module "fastify" {
   interface FastifyInstance {
     db: Database
     authenticate(request: FastifyRequest, reply: FastifyReply): Promise<void>
-    realtimeIdentity: RealtimeIdentity | null
+    messageBroadcaster: ConversationMessageBroadcaster
   }
 }
 

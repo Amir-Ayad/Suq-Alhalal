@@ -11,7 +11,7 @@ export const messages = pgTable("messages", {
     .references(() => conversations.id, { onDelete: "cascade" }),
   senderId: uuid("sender_id")
     .notNull()
-    .references(() => users.id),
+    .references(() => users.id, { onDelete: "cascade" }),
   content: text("content").notNull(),
   editedAt: timestamp("edited_at"),
   deletedAt: timestamp("deleted_at"),

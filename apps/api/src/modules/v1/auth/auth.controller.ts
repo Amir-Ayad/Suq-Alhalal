@@ -14,6 +14,16 @@ import { HttpError } from "../../../errors/http.js"
 import { successResponse } from "../../../utils/response.util.js"
 import { AuthService } from "./auth.service.js"
 
+const authResponse = <TUser>(
+  user: TUser,
+  accessToken: string,
+  refreshToken?: string
+) =>
+  successResponse(user, {
+    accessToken,
+    ...(refreshToken ? { refreshToken } : {}),
+  })
+
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
@@ -36,7 +46,7 @@ export class AuthController {
       session.refreshToken,
       refreshCookieOptions()
     )
-    reply.status(200).send(successResponse(user, { accessToken }))
+    reply.status(200).send(authResponse(user, accessToken))
   }
 
   signup = async (
@@ -54,7 +64,7 @@ export class AuthController {
       session.refreshToken,
       refreshCookieOptions()
     )
-    reply.status(201).send(successResponse(session.user, { accessToken }))
+    reply.status(201).send(authResponse(session.user, accessToken))
   }
 
   refresh = async (req: FastifyRequest, reply: FastifyReply) => {
@@ -83,7 +93,7 @@ export class AuthController {
       session.refreshToken,
       refreshCookieOptions(maxAge)
     )
-    reply.status(200).send(successResponse(session.user, { accessToken }))
+    reply.status(200).send(authResponse(session.user, accessToken))
   }
 
   logout = async (req: FastifyRequest, reply: FastifyReply) => {
@@ -109,12 +119,9 @@ export class AuthController {
       role: user.role,
     })
 
-    reply.status(200).send(
-      successResponse(user, {
-        accessToken,
-        refreshToken: session.refreshToken,
-      })
-    )
+    reply
+      .status(200)
+      .send(authResponse(user, accessToken, session.refreshToken))
   }
 
   mobileSignup = async (
@@ -127,12 +134,9 @@ export class AuthController {
       role: session.user.role,
     })
 
-    reply.status(201).send(
-      successResponse(session.user, {
-        accessToken,
-        refreshToken: session.refreshToken,
-      })
-    )
+    reply
+      .status(201)
+      .send(authResponse(session.user, accessToken, session.refreshToken))
   }
 
   mobileRefresh = async (
@@ -161,12 +165,9 @@ export class AuthController {
       role: session.user.role,
     })
 
-    reply.status(200).send(
-      successResponse(session.user, {
-        accessToken,
-        refreshToken: session.refreshToken,
-      })
-    )
+    reply
+      .status(200)
+      .send(authResponse(session.user, accessToken, session.refreshToken))
   }
 
   mobileLogout = async (
@@ -181,5 +182,10 @@ export class AuthController {
 
     await this.authService.revokeSession(parsed.data.refreshToken)
     reply.status(204).send()
+  }
+  deleteAccount = async (req: FastifyRequest, reply: FastifyReply) => {
+    await this.authService.deleteAccount(req.user.sub)
+    reply.clearCookie(REFRESH_COOKIE, refreshCookieOptions(0))
+    return reply.status(204).send()
   }
 }

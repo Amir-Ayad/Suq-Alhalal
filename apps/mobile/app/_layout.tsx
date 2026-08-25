@@ -4,6 +4,7 @@ import "@/styles/global.css"
 
 import { AuthProvider, useAuth } from "@/providers/auth-provider"
 import { QueryProvider } from "@/providers/query-provider"
+import { RealtimeProvider } from "@/providers/realtime-provider"
 import { useFonts } from "expo-font"
 import { SplashScreen, Stack } from "expo-router"
 import { useEffect } from "react"
@@ -35,18 +36,20 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <QueryProvider>
         <AuthProvider>
-          <SafeAreaProvider>
-            <ListingDetailsDialogProvider>
-              <OnboardingProvider>
-                <SafeAreaView
-                  className="flex-1"
-                  edges={["top", "left", "right", "bottom"]}
-                >
-                  <RootNavigator />
-                </SafeAreaView>
-              </OnboardingProvider>
-            </ListingDetailsDialogProvider>
-          </SafeAreaProvider>
+          <RealtimeProvider>
+            <SafeAreaProvider>
+              <ListingDetailsDialogProvider>
+                <OnboardingProvider>
+                  <SafeAreaView
+                    className="flex-1"
+                    edges={["top", "left", "right", "bottom"]}
+                  >
+                    <RootNavigator />
+                  </SafeAreaView>
+                </OnboardingProvider>
+              </ListingDetailsDialogProvider>
+            </SafeAreaProvider>
+          </RealtimeProvider>
         </AuthProvider>
       </QueryProvider>
     </GestureHandlerRootView>

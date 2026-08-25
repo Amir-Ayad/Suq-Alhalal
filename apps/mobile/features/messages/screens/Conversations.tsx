@@ -1,37 +1,73 @@
-import { ScrollView, Text, View } from "react-native"
-import { ConversationItem, ConversationsHeader } from "../components"
-import { conversations } from "../data/conversations"
+import { api } from "@/lib/api"
+import { useAuth } from "@/providers/auth-provider"
+import { ThemesLightColorPrimary } from "@repo/ui/native"
+import { useQuery } from "@tanstack/react-query"
+import { FlatList, RefreshControl, Text, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import {
+  ConversationItem,
+  ConversationsHeader,
+  ConversationsListState,
+} from "../components"
 
 export const ConversationsScreen = () => {
+  const { user } = useAuth()
+  const { bottom } = useSafeAreaInsets()
+  const conversationsQuery = useQuery({
+    ...api.conversations.allQueryOptions(),
+    enabled: Boolean(user),
+  })
+  const conversations = conversationsQuery.data ?? []
+
   return (
-    <View className="flex-1 bg-background">
-      <ConversationsHeader />
+    <View className="bg-background flex-1">
+      <ConversationsHeader count={conversations.length} />
 
-      <ScrollView
+      <FlatList
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        data={conversations}
+        keyExtractor={({ id }) => id}
+        renderItem={({ item }) => (
+          <ConversationItem
+            conversation={item}
+            currentUserId={user?.id ?? ""}
+          />
+        )}
+        ItemSeparatorComponent={ConversationSeparator}
+        ListHeaderComponent={ConversationsListHeader}
+        ListEmptyComponent={
+          <ConversationsListState
+            isPending={conversationsQuery.isPending}
+            error={conversationsQuery.error}
+            onRetry={() => void conversationsQuery.refetch()}
+          />
+        }
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: bottom + 80,
+        }}
         showsVerticalScrollIndicator={false}
-      >
-        <View className="gap-3 px-4 pt-3">
-          <View className="mb-1 flex-row items-center justify-between px-1">
-            <Text className="text-sm font-bold text-foreground">
-              كل المحادثات
-            </Text>
-            <View className="rounded-full bg-secondary px-2.5 py-1">
-              <Text className="text-xs font-bold text-muted-foreground">
-                رسالة جديدة
-              </Text>
-            </View>
-          </View>
-
-          {conversations.map((conversation) => (
-            <ConversationItem
-              key={conversation.id}
-              conversation={conversation}
-            />
-          ))}
-        </View>
-      </ScrollView>
+        refreshControl={
+          <RefreshControl
+            refreshing={
+              conversationsQuery.isRefetching && !conversationsQuery.isPending
+            }
+            onRefresh={() => void conversationsQuery.refetch()}
+            colors={[ThemesLightColorPrimary]}
+            tintColor={ThemesLightColorPrimary}
+          />
+        }
+      />
     </View>
   )
 }
+
+const ConversationsListHeader = () => (
+  <Text className="text-foreground mb-3 px-1 text-sm font-bold">
+    كل المحادثات
+  </Text>
+)
+
+const ConversationSeparator = () => <View className="h-3" />

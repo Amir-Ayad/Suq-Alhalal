@@ -1,69 +1,144 @@
 import { useListingDetailsDialog } from "@/components/listing-details-dialog"
+import { ListingCard } from "@/features/home"
+import { api } from "@/lib/api"
+import { apiQueryKeys } from "@repo/api-client"
+import type { Listing } from "@repo/types"
+import { ThemesLightColorPrimary } from "@repo/ui/native"
 import {
-  BarChart3Icon,
-  CircleCheckIcon,
-  MessageCircleMoreIcon,
-} from "lucide-react-native"
-import { ScrollView, Text, View } from "react-native"
-import { MyListingCard, MyListingsHeader } from "../components"
-import { myListings } from "../data/my-listings"
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query"
+import { Alert, FlatList, RefreshControl, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import {
+  MyListingsEmptyState,
+  MyListingsFooter,
+  MyListingsHeader,
+  MyListingsListHeader,
+} from "../components"
 
-const summary = [
-  { id: "active", label: "نشط", value: "2", icon: CircleCheckIcon },
-  { id: "views", label: "مشاهدة", value: "244", icon: BarChart3Icon },
-  { id: "messages", label: "رسائل", value: "9", icon: MessageCircleMoreIcon },
-]
+const PAGE_SIZE = 20
 
 export const MyListingsScreen = () => {
   const { openListing } = useListingDetailsDialog()
+  const { bottom } = useSafeAreaInsets()
+  const queryClient = useQueryClient()
+
+  const myListingsQuery = useInfiniteQuery({
+    queryKey: apiQueryKeys.listings.mineInfinite(),
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      api.listings.getMine({ page: pageParam, limit: PAGE_SIZE }),
+    getNextPageParam: (lastPage) => {
+      const { page, totalPages } = lastPage.pagination
+      return page < totalPages ? page + 1 : undefined
+    },
+  })
+
+  const listings =
+    myListingsQuery.data?.pages.flatMap((page) => page.payload) ?? []
+  const totalListings =
+    myListingsQuery.data?.pages[0]?.pagination.total ?? listings.length
+
+  const deleteListingMutation = useMutation({
+    ...api.listings.deleteMutationOptions(),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: apiQueryKeys.listings.all,
+      })
+    },
+    onError: (error) => {
+      Alert.alert(
+        "تعذر حذف الإعلان",
+        error instanceof Error ? error.message : "يرجى المحاولة مرة أخرى"
+      )
+    },
+  })
+
+  const confirmDelete = (listing: Listing) => {
+    Alert.alert(
+      "حذف الإعلان",
+      `هل تريد حذف «${listing.title}»؟ لا يمكن التراجع عن هذا الإجراء.`,
+      [
+        { text: "إلغاء", style: "cancel" },
+        {
+          text: "حذف",
+          style: "destructive",
+          onPress: () => deleteListingMutation.mutate(listing.id),
+        },
+      ]
+    )
+  }
+
+  const loadNextPage = () => {
+    if (myListingsQuery.hasNextPage && !myListingsQuery.isFetchingNextPage) {
+      void myListingsQuery.fetchNextPage()
+    }
+  }
 
   return (
     <View className="flex-1 bg-background">
       <MyListingsHeader />
 
-      <ScrollView
+      <FlatList
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        data={listings}
+        numColumns={2}
+        keyExtractor={(listing) => listing.id}
+        renderItem={({ item }) => (
+          <View style={{ width: "48.5%" }}>
+            <ListingCard
+              listing={item}
+              action="delete"
+              isDeleting={
+                deleteListingMutation.isPending &&
+                deleteListingMutation.variables === item.id
+              }
+              onDelete={() => confirmDelete(item)}
+              onPress={() => openListing(item)}
+            />
+          </View>
+        )}
+        columnWrapperStyle={{ justifyContent: "space-between" }}
+        ItemSeparatorComponent={ListSeparator}
+        ListHeaderComponent={<MyListingsListHeader count={totalListings} />}
+        ListEmptyComponent={
+          <MyListingsEmptyState
+            isPending={myListingsQuery.isPending}
+            error={myListingsQuery.error}
+            onRetry={() => void myListingsQuery.refetch()}
+          />
+        }
+        ListFooterComponent={
+          <MyListingsFooter
+            isFetching={myListingsQuery.isFetchingNextPage}
+            hasError={myListingsQuery.isFetchNextPageError}
+            onRetry={() => void myListingsQuery.fetchNextPage()}
+          />
+        }
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: Math.max(bottom, 16),
+        }}
         showsVerticalScrollIndicator={false}
-      >
-        <View className="px-4 pt-3">
-          <View className="flex-row overflow-hidden rounded-2xl bg-secondary/40">
-            {summary.map(({ id, label, value, icon: Icon }, index) => (
-              <View
-                key={id}
-                className={`flex-1 items-center gap-1 py-4 ${
-                  index < summary.length - 1 ? "border-l border-border" : ""
-                }`}
-              >
-                <Icon size={16} color="#4F6C4E" />
-                <Text className="text-lg font-bold text-foreground">
-                  {value}
-                </Text>
-                <Text className="text-xs text-muted-foreground">{label}</Text>
-              </View>
-            ))}
-          </View>
-
-          <View className="mt-6 mb-3 flex-row items-center justify-between">
-            <Text className="text-lg font-bold text-foreground">
-              الإعلانات النشطة
-            </Text>
-            <Text className="text-xs text-muted-foreground">
-              {myListings.length} إعلانات
-            </Text>
-          </View>
-
-          <View className="gap-3">
-            {myListings.map((listing) => (
-              <MyListingCard
-                key={listing.id}
-                listing={listing}
-                onPress={() => openListing(listing)}
-              />
-            ))}
-          </View>
-        </View>
-      </ScrollView>
+        onEndReached={loadNextPage}
+        onEndReachedThreshold={0.4}
+        refreshControl={
+          <RefreshControl
+            refreshing={
+              myListingsQuery.isRefetching &&
+              !myListingsQuery.isFetchingNextPage
+            }
+            onRefresh={() => void myListingsQuery.refetch()}
+            colors={[ThemesLightColorPrimary]}
+            tintColor={ThemesLightColorPrimary}
+          />
+        }
+      />
     </View>
   )
 }
+
+const ListSeparator = () => <View className="h-3" />

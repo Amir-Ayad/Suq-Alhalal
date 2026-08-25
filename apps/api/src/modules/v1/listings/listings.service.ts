@@ -7,7 +7,16 @@ import {
   UpdateListingInput,
   updateListingSchema,
 } from "@repo/validation"
-import { and, count, desc, eq, getTableColumns, sql, SQL } from "drizzle-orm"
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  ne,
+  sql,
+  SQL,
+} from "drizzle-orm"
 import { handleDatabaseError } from "../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../errors/http.js"
 import { paginate } from "../../../utils/response.util.js"
@@ -35,13 +44,56 @@ export class ListingsService {
 
     // 2. Build filter conditions from the optional filters passed in
     const conditions: SQL[] = []
-    if (filters) {
-      filters?.animalType &&
-        conditions.push(eq(listings.animalType, filters.animalType))
-      filters?.search &&
-        conditions.push(eq(listings.description, filters.search))
+    filters?.animalType &&
+      conditions.push(eq(listings.animalType, filters.animalType))
+    filters?.search && conditions.push(eq(listings.title, filters.search))
+
+    if (userId) {
+      conditions.push(ne(listings.userId, userId))
     }
     const whereClause = and(...conditions)
+    const favoriteJoin = userId
+      ? and(eq(favorites.listingId, listings.id), eq(favorites.userId, userId))
+      : sql`false`
+
+    // 3. Query with the filter, sorted consistently, applying limit/offset,
+    const [allListings, [total]] = await Promise.all([
+      this.db
+        .select({
+          ...getTableColumns(listings),
+          isFavorite: sql<boolean>`${favorites.id} IS NOT NULL`,
+        })
+        .from(listings)
+        .leftJoin(favorites, favoriteJoin)
+        .where(whereClause)
+        .orderBy(desc(listings.createdAt))
+        .limit(limit)
+        .offset(offset),
+      this.db.select({ count: count() }).from(listings).where(whereClause),
+    ])
+    return {
+      listings: allListings,
+      page: paginationParsed.data.page,
+      limit,
+      total: total?.count,
+    }
+  }
+  getMine = async ({
+    limit: itemsLimit,
+    page,
+    userId,
+  }: GetAllListingsParams & { userId: string }) => {
+    // 1. Validate pagination query params, compute limit/offset from them
+    const paginationParsed = paginationQuerySchema.safeParse({
+      limit: itemsLimit,
+      page,
+    })
+    if (paginationParsed.error) {
+      throw HttpError.fromZod(paginationParsed.error, "Pagination error!")
+    }
+    const { limit, offset } = paginate(paginationParsed.data)
+    // 2. Build filter conditions from the optional filters passed in
+    const whereClause = and(eq(listings.userId, userId))
     const favoriteJoin = userId
       ? and(eq(favorites.listingId, listings.id), eq(favorites.userId, userId))
       : sql`false`

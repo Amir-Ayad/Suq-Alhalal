@@ -6,7 +6,7 @@ import { ThemesLightColorPrimary } from "@repo/ui/native"
 import { Input } from "@repo/ui/native-ui"
 import { useInfiniteQuery } from "@tanstack/react-query"
 import { SearchIcon } from "lucide-react-native"
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import {
   ActivityIndicator,
   FlatList,
@@ -22,7 +22,6 @@ const PAGE_SIZE = 20
 
 export const HomeScreen = () => {
   const [search, setSearch] = useState("")
-  const [isRefreshing, setIsRefreshing] = useState(false)
   const [activeCategory, setActiveCategory] = useState<IraqiAnimalId | "all">(
     "all"
   )
@@ -46,10 +45,6 @@ export const HomeScreen = () => {
       return page < totalPages ? page + 1 : undefined
     },
   })
-
-  useEffect(() => {
-    setIsRefreshing(listingsQuery.isPending)
-  }, [listingsQuery.isPending])
 
   const listings =
     listingsQuery.data?.pages.flatMap((page) => page.payload) ?? []
@@ -124,7 +119,7 @@ export const HomeScreen = () => {
         onEndReachedThreshold={0.4}
         refreshControl={
           <RefreshControl
-            refreshing={isRefreshing}
+            refreshing={listingsQuery.isPending}
             onRefresh={() => void listingsQuery.refetch()}
             colors={[ThemesLightColorPrimary]}
             tintColor={ThemesLightColorPrimary}
@@ -148,9 +143,9 @@ const ListingsEmptyState = ({
   error,
   onRetry,
 }: ListingsEmptyStateProps) => {
-  if (isPending) {
-    return <ActivityIndicator color={ThemesLightColorPrimary} />
-  }
+  // if (isPending) {
+  //   return <ActivityIndicator color={ThemesLightColorPrimary} />
+  // }
 
   if (error) {
     return (

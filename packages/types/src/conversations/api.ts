@@ -1,4 +1,5 @@
 import type { SignupAccountType } from "@repo/validation/auth"
+import type { Listing } from "../listings/api"
 
 export type ConversationUser = {
   id: string
@@ -22,8 +23,14 @@ export type ConversationParticipant = {
 
 export type Conversation = {
   id: string
+  listingId: string | null
+  buyerId: string | null
   createdAt: string
   updatedAt: string
+  listing?: Pick<
+    Listing,
+    "id" | "title" | "animalType" | "price" | "state" | "userId"
+  > | null
   participants?: ConversationParticipant[]
 }
 

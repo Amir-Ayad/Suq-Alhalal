@@ -1,36 +1,30 @@
 import { Input } from "@repo/ui/native-ui"
 import { type ComponentProps } from "react"
-import { Text, TextInput, View } from "react-native"
+import { Text, View } from "react-native"
 
-type FormFieldProps = ComponentProps<typeof TextInput> & {
+type FormFieldProps = ComponentProps<typeof Input> & {
   label: string
-  hint?: string
+  error?: string
   required?: boolean
 }
 
 export const FormField = ({
   label,
-  hint,
+  error,
   required,
-  className,
+  variant,
   ...props
 }: FormFieldProps) => {
   return (
     <View className="gap-2">
-      <View className="flex-row items-center justify-between gap-3">
-        <Text className="text-sm font-bold text-foreground">
-          {label}
-          {required ? <Text className="text-destructive"> *</Text> : null}
-        </Text>
-        {hint ? (
-          <Text className="text-xs text-muted-foreground">{hint}</Text>
-        ) : null}
-      </View>
+      <Text className="text-sm font-bold text-foreground">
+        {label}
+        {required ? <Text className="text-destructive"> *</Text> : null}
+      </Text>
 
-      <Input
-        className={`h-14 rounded-xl border-border px-4 text-base ${className ?? ""}`}
-        {...props}
-      />
+      <Input variant={error ? "error" : variant} {...props} />
+
+      {error ? <Text className="text-xs text-destructive">{error}</Text> : null}
     </View>
   )
 }

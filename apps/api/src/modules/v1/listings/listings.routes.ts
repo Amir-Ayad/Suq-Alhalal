@@ -8,6 +8,10 @@ export default function listingsRoutes(app: FastifyInstance) {
   const listingsController = new ListingsController(listingsService)
 
   app.get("/", listingsController.getAll)
+  app.get("/me", {
+    preHandler: app.authenticate,
+    handler: listingsController.getMine,
+  })
   app.get("/:id", listingsController.getOne)
   app.post("/", {
     preHandler: app.authenticate,

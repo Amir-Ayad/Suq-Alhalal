@@ -1,7 +1,7 @@
 import { DB_CONSTRAINTS } from "@repo/constants"
 import { authSessions, Database, users } from "@repo/database"
 import { signupSchema, SignupSchemaInput } from "@repo/validation"
-import { and, eq, getTableColumns, isNull } from "drizzle-orm"
+import { and, eq, isNull } from "drizzle-orm"
 import { REFRESH_TTL_MS } from "../../../auth/refreshCookie.js"
 import {
   createRefreshToken,
@@ -11,6 +11,18 @@ import {
 } from "../../../auth/refreshToken.js"
 import { handleDatabaseError } from "../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../errors/http.js"
+
+const authUserColumns = {
+  id: users.id,
+  firstName: users.firstName,
+  lastName: users.lastName,
+  phoneNumber: users.phoneNumber,
+  state: users.state,
+  type: users.type,
+  role: users.role,
+  createdAt: users.createdAt,
+  updatedAt: users.updatedAt,
+}
 
 export class AuthService {
   constructor(private readonly db: Database) {}
@@ -59,7 +71,7 @@ export class AuthService {
       }
 
       const [user] = await tx
-        .select({ ...getTableColumns(users) })
+        .select(authUserColumns)
         .from(users)
         .where(eq(users.id, session.userId))
         .limit(1)
@@ -108,7 +120,7 @@ export class AuthService {
 
   async login(phone: string) {
     const [user] = await this.db
-      .select({ id: users.id, role: users.role })
+      .select(authUserColumns)
       .from(users)
       .where(eq(users.phoneNumber, phone))
       .limit(1)
@@ -128,15 +140,7 @@ export class AuthService {
         const [user] = await tx
           .insert(users)
           .values({ ...parsed.data, role: "user" })
-          .returning({
-            id: users.id,
-            firstName: users.firstName,
-            lastName: users.lastName,
-            phoneNumber: users.phoneNumber,
-            state: users.state,
-            type: users.type,
-            role: users.role,
-          })
+          .returning(authUserColumns)
 
         if (!user) {
           throw HttpError.internal("تعذر إنشاء المستخدم")
@@ -165,5 +169,15 @@ export class AuthService {
         },
       })
     }
+  }
+
+  deleteAccount = async (userId: string) => {
+    if (!userId) throw HttpError.badRequest("معرف المستخدم مطلوب")
+    const [deletedUser] = await this.db
+      .delete(users)
+      .where(eq(users.id, userId))
+      .returning()
+
+    if (!deletedUser) throw HttpError.notFound("المستخدم غير موجود")
   }
 }

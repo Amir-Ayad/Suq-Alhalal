@@ -1,49 +1,60 @@
 import { ThemesLightColorMutedForeground } from "@repo/ui/native"
-import { CameraIcon, PaperclipIcon, SendIcon } from "lucide-react-native"
-import { Pressable, TextInput, View } from "react-native"
-import { useSafeAreaInsets } from "react-native-safe-area-context"
+import { Input } from "@repo/ui/native-ui"
+import { SendIcon } from "lucide-react-native"
+import { useState } from "react"
+import { ActivityIndicator, Pressable, View } from "react-native"
 
-export const ChatComposer = () => {
-  const { bottom } = useSafeAreaInsets()
+type ChatComposerProps = {
+  isSending?: boolean
+  onSend?: (message: string) => Promise<void> | void
+}
+
+export const ChatComposer = ({ isSending, onSend }: ChatComposerProps) => {
+  const [message, setMessage] = useState("")
+
+  const sendMessage = async () => {
+    const content = message.trim()
+    if (!content || isSending || !onSend) return
+
+    try {
+      await onSend(content)
+      setMessage("")
+    } catch {
+      // The caller owns the error UI; keep the draft so it can be retried.
+    }
+  }
 
   return (
-    <View
-      className="border-t border-border bg-background px-3 pt-3"
-      style={{ paddingBottom: bottom + 64 }}
-    >
+    <View className="bg-background shrink-0 px-3 py-3">
       <View className="flex-row items-end gap-2">
         <Pressable
+          disabled={!message.trim() || isSending || !onSend}
           accessibilityRole="button"
           accessibilityLabel="إرسال الرسالة"
-          className="h-12 w-12 items-center justify-center rounded-full bg-primary active:bg-primary/90"
+          accessibilityState={{ disabled: !message.trim() || isSending }}
+          onPress={sendMessage}
+          className="bg-primary active:bg-primary/90 h-12 w-12 items-center justify-center rounded-full disabled:opacity-50"
         >
-          <SendIcon size={19} color="#FFFFFF" strokeWidth={2.2} />
+          {isSending ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <SendIcon size={19} color="#FFFFFF" strokeWidth={2.2} />
+          )}
         </Pressable>
 
-        <View className="min-h-12 flex-1 flex-row items-center gap-2 rounded-2xl border border-border bg-card px-3 py-1.5">
-          <TextInput
-            className="max-h-28 min-h-9 flex-1 text-[15px] text-foreground"
-            placeholder="اكتب رسالتك..."
-            placeholderTextColor={ThemesLightColorMutedForeground}
-            multiline
-          />
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="إرفاق ملف"
-            className="h-9 w-9 items-center justify-center"
-          >
-            <PaperclipIcon size={19} color="#3B5037" strokeWidth={2} />
-          </Pressable>
-
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="إرفاق صورة"
-            className="h-9 w-9 items-center justify-center"
-          >
-            <CameraIcon size={19} color="#3B5037" strokeWidth={2} />
-          </Pressable>
-        </View>
+        <Input
+          value={message}
+          onChangeText={setMessage}
+          className="h-14 flex-1"
+          accessibilityLabel="نص الرسالة"
+          placeholder="اكتب رسالتك..."
+          placeholderTextColor={ThemesLightColorMutedForeground}
+          // editable={!isSending}
+          maxLength={2000}
+          multiline
+          autoCorrect
+          textAlignVertical="center"
+        />
       </View>
     </View>
   )

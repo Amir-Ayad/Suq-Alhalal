@@ -1,43 +1,48 @@
-import type { Message } from "../data/conversations"
-import { CheckCheckIcon } from "lucide-react-native"
+import type { ConversationMessage } from "@repo/types"
 import { Text, View } from "react-native"
 
 type MessageBubbleProps = {
-  message: Message
+  message: ConversationMessage
+  currentUserId?: string
 }
 
-export const MessageBubble = ({ message }: MessageBubbleProps) => {
+export const MessageBubble = ({
+  message,
+  currentUserId,
+}: MessageBubbleProps) => {
+  const isMine = message.senderId === currentUserId
+  const time = new Date(message.createdAt).toLocaleTimeString("ar-IQ", {
+    hour: "numeric",
+    minute: "2-digit",
+  })
   return (
-    <View className={message.isMine ? "items-end" : "items-start"}>
+    <View className={isMine ? "items-start" : "items-end"}>
       <View
         className={
-          message.isMine
-            ? "max-w-[82%] rounded-2xl rounded-se-md bg-primary px-4 py-3"
-            : "max-w-[82%] rounded-2xl rounded-ss-md border border-border bg-card px-4 py-3"
+          isMine
+            ? "bg-primary max-w-[82%] rounded-2xl rounded-se-md px-4 py-3"
+            : "border-border bg-card max-w-[82%] rounded-2xl rounded-ss-md border px-4 py-3"
         }
       >
         <Text
           className={
-            message.isMine
-              ? "text-[15px] leading-6 text-primary-foreground"
-              : "text-[15px] leading-6 text-card-foreground"
+            isMine
+              ? "text-primary-foreground text-[15px] leading-6"
+              : "text-card-foreground text-[15px] leading-6"
           }
         >
-          {message.body}
+          {message.content}
         </Text>
 
         <View className="mt-1 flex-row items-center justify-end gap-1">
-          {message.isMine ? (
-            <CheckCheckIcon size={13} color="#D9E5D5" strokeWidth={2} />
-          ) : null}
           <Text
             className={
-              message.isMine
-                ? "text-[10px] text-primary-foreground/70"
-                : "text-[10px] text-muted-foreground"
+              isMine
+                ? "text-primary-foreground/70 text-[10px]"
+                : "text-muted-foreground text-[10px]"
             }
           >
-            {message.time}
+            {time}
           </Text>
         </View>
       </View>

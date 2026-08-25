@@ -1,55 +1,72 @@
 import { useListingDetailsDialog } from "@/components/listing-details-dialog"
-import { EyeIcon } from "lucide-react-native"
-import { ScrollView, Text, View } from "react-native"
-import { FavoriteListingCard, FavoritesHeader } from "../components"
-import { favoriteListings } from "../data/favorite-listings"
+import { ListingCard } from "@/features/home"
+import { api } from "@/lib/api"
+import type { Listing } from "@repo/types"
+import { ThemesLightColorPrimary } from "@repo/ui/native"
+import { useQuery } from "@tanstack/react-query"
+import { useMemo } from "react"
+import { FlatList, RefreshControl, View } from "react-native"
+import { useSafeAreaInsets } from "react-native-safe-area-context"
+import {
+  FavoritesEmptyState,
+  FavoritesHeader,
+  FavoritesListHeader,
+} from "../components"
 
 export const FavoritesScreen = () => {
+  const favoritesQuery = useQuery(api.favorites.getAllQueryOptions())
   const { openListing } = useListingDetailsDialog()
+  const { bottom } = useSafeAreaInsets()
+
+  const listings = useMemo(
+    () =>
+      favoritesQuery.data?.payload.map(
+        ({ listing }) => ({ ...listing, isFavorite: true }) satisfies Listing
+      ) ?? [],
+    [favoritesQuery.data]
+  )
 
   return (
     <View className="bg-background flex-1">
       <FavoritesHeader />
-      <ScrollView
+
+      <FlatList
         className="flex-1"
-        contentContainerStyle={{ paddingBottom: 112 }}
+        data={listings}
+        numColumns={2}
+        keyExtractor={(listing) => listing.id}
+        renderItem={({ item }) => (
+          <View style={{ width: "48.5%" }}>
+            <ListingCard listing={item} onPress={() => openListing(item)} />
+          </View>
+        )}
+        columnWrapperStyle={{ justifyContent: "space-between" }}
+        ItemSeparatorComponent={ListSeparator}
+        ListHeaderComponent={<FavoritesListHeader count={listings.length} />}
+        ListEmptyComponent={
+          <FavoritesEmptyState
+            isPending={favoritesQuery.isPending}
+            error={favoritesQuery.error}
+            onRetry={() => void favoritesQuery.refetch()}
+          />
+        }
+        contentContainerStyle={{
+          paddingHorizontal: 16,
+          paddingTop: 12,
+          paddingBottom: Math.max(bottom, 16),
+        }}
         showsVerticalScrollIndicator={false}
-      >
-        <View className="px-4 pt-3">
-          <View className="flex-row items-center justify-between">
-            <View>
-              <Text className="text-foreground text-lg font-bold">
-                إعلاناتك المحفوظة
-              </Text>
-              <Text className="text-muted-foreground mt-0.5 text-xs">
-                قارن بينها وتواصل مع البائع المناسب
-              </Text>
-            </View>
-            <View className="bg-secondary min-w-9 items-center rounded-full px-3 py-1.5">
-              <Text className="text-muted-foreground font-bold">
-                {favoriteListings.length}
-              </Text>
-            </View>
-          </View>
-
-          <View className="mt-5 flex-row flex-wrap justify-between gap-y-3">
-            {favoriteListings.map((listing) => (
-              <FavoriteListingCard
-                key={listing.id}
-                listing={listing}
-                onPress={() => openListing(listing)}
-              />
-            ))}
-          </View>
-
-          <View className="bg-secondary/40 mt-5 flex-row items-center gap-2 rounded-2xl px-4 py-3">
-            <EyeIcon size={16} color="#4F6C4E" />
-            <Text className="text-muted-foreground flex-1 text-xs leading-5">
-              اضغط على أي إعلان لعرض التفاصيل الكاملة ومعلومات البائع.
-            </Text>
-          </View>
-        </View>
-      </ScrollView>
+        refreshControl={
+          <RefreshControl
+            refreshing={favoritesQuery.isRefetching}
+            onRefresh={() => void favoritesQuery.refetch()}
+            colors={[ThemesLightColorPrimary]}
+            tintColor={ThemesLightColorPrimary}
+          />
+        }
+      />
     </View>
   )
 }
+
+const ListSeparator = () => <View className="h-3" />

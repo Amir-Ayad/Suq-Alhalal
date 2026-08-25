@@ -7,7 +7,7 @@ import errorHandler from "./errors/error-handler.js"
 import v1Routes from "./modules/v1/index.js"
 import authPlugin from "./plugins/auth.plugin.js"
 import databasePlugin from "./plugins/database.plugin.js"
-import { realtimePlugin } from "./realtime/websocket.plugin.js"
+import { realtimePlugin } from "./realtime/socket.js"
 
 export async function buildApp() {
   const app = Fastify({

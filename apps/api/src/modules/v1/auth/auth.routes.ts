@@ -15,4 +15,9 @@ export default function authRoutes(app: FastifyInstance) {
   app.post("/mobile/signup", authController.mobileSignup)
   app.post("/mobile/refresh", authController.mobileRefresh)
   app.post("/mobile/logout", authController.mobileLogout)
+
+  app.delete("/account", {
+    preHandler: app.authenticate,
+    handler: authController.deleteAccount,
+  })
 }

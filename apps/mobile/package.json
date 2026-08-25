@@ -1,5 +1,5 @@
 {
-  "name": "mobile",
+  "name": "@repo/mobile",
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
@@ -13,19 +13,22 @@
     "lint": "expo lint"
   },
   "dependencies": {
-    "@repo/assets": "workspace:*",
-    "@repo/constants": "workspace:*",
     "@expo/vector-icons": "^15.0.3",
     "@hookform/resolvers": "^5.7.1",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-picker/picker": "2.11.1",
     "@react-navigation/bottom-tabs": "^7.4.0",
     "@react-navigation/elements": "^2.6.3",
     "@react-navigation/native": "^7.1.8",
     "@repo/api-client": "workspace:*",
+    "@repo/assets": "workspace:*",
+    "@repo/constants": "workspace:*",
     "@repo/types": "workspace:*",
     "@repo/ui": "workspace:*",
+    "@repo/utils": "workspace:*",
     "@repo/validation": "workspace:*",
     "@tanstack/react-query": "^5.101.4",
+    "axios": "^1.19.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "expo": "~54.0.37",

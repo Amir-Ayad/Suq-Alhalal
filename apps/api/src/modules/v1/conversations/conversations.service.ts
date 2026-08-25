@@ -1,9 +1,8 @@
+import { conversations, Database, listings, participants } from "@repo/database"
 import {
-  conversations,
-  Database,
-  Participant,
-  participants,
-} from "@repo/database"
+  type CreateConversationInput,
+  createConversationSchema,
+} from "@repo/validation"
 import { and, desc, eq, inArray } from "drizzle-orm"
 import { handleDatabaseError } from "../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../errors/http.js"
@@ -28,6 +27,16 @@ export class ConversationsService {
           )
       ),
       with: {
+        listing: {
+          columns: {
+            id: true,
+            title: true,
+            animalType: true,
+            price: true,
+            state: true,
+            userId: true,
+          },
+        },
         participants: {
           with: {
             user: {
@@ -61,6 +70,16 @@ export class ConversationsService {
         )
       ),
       with: {
+        listing: {
+          columns: {
+            id: true,
+            title: true,
+            animalType: true,
+            price: true,
+            state: true,
+            userId: true,
+          },
+        },
         participants: {
           with: {
             user: {
@@ -86,32 +105,63 @@ export class ConversationsService {
   }
 
   // Creates the conversation and all memberships as one atomic operation.
-  create = async (userId: string, participantIds: string[] = []) => {
+  create = async (buyerId: string, data: CreateConversationInput) => {
     try {
-      // Always include the creator and avoid inserting duplicate memberships.
-      const userIds = [...new Set([userId, ...participantIds])]
+      const parsed = createConversationSchema.safeParse(data)
+      if (!parsed.success) {
+        throw HttpError.fromZod(parsed.error, "خطأ بالمدخلات")
+      }
+
       const conversation = await this.db.transaction(async (tx) => {
-        const [created] = await tx.insert(conversations).values({}).returning()
-        if (!created) {
-          throw HttpError.internal("تعذر إنشاء المحادثة")
+        const [listing] = await tx
+          .select({ id: listings.id, sellerId: listings.userId })
+          .from(listings)
+          .where(eq(listings.id, parsed.data.listingId))
+
+        if (!listing) {
+          throw HttpError.notFound("الإعلان غير موجود")
         }
-        await tx.insert(participants).values(
-          userIds.map(
-            (participantId) =>
-              ({
-                conversationId: created.id,
-                userId: participantId,
-              }) satisfies Partial<Participant>
-          )
-        )
+
+        if (listing.sellerId === buyerId) {
+          throw HttpError.badRequest("لا يمكنك مراسلة نفسك")
+        }
+
+        const [created] = await tx
+          .insert(conversations)
+          .values({ listingId: listing.id, buyerId })
+          .onConflictDoNothing({
+            target: [conversations.listingId, conversations.buyerId],
+          })
+          .returning()
+
+        if (!created) {
+          const existing = await tx.query.conversations.findFirst({
+            where: and(
+              eq(conversations.listingId, listing.id),
+              eq(conversations.buyerId, buyerId)
+            ),
+          })
+
+          if (!existing) {
+            throw HttpError.internal("تعذر فتح المحادثة")
+          }
+
+          return existing
+        }
+
+        await tx.insert(participants).values([
+          { conversationId: created.id, userId: buyerId },
+          { conversationId: created.id, userId: listing.sellerId },
+        ])
 
         return created
       })
-      return conversation
+
+      return this.getOne(conversation.id, buyerId)
     } catch (error) {
       // Convert known PostgreSQL failures into stable API errors.
       handleDatabaseError(error, {
-        invalidTextRepresentation: "معرف المستخدم أو المحادثة غير صالح",
+        invalidTextRepresentation: "معرف الإعلان غير صالح",
       })
     }
   }

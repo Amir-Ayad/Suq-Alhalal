@@ -1,11 +1,9 @@
+import { useOnboarding } from "@/features/onboarding"
 import { useAuth } from "@/providers/auth-provider"
 import {
-  BadgeCheckIcon,
-  CircleHelpIcon,
   HeartIcon,
   ListChecksIcon,
   MessageCircleMoreIcon,
-  SettingsIcon,
 } from "lucide-react-native"
 import { useState } from "react"
 import { ScrollView, Text, View } from "react-native"
@@ -17,7 +15,8 @@ import {
 } from "../components"
 
 export const ProfileScreen = () => {
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
+  const { reset } = useOnboarding()
   const [isLoggingOut, setIsLoggingOut] = useState(false)
 
   const handleLogout = async () => {
@@ -27,6 +26,7 @@ export const ProfileScreen = () => {
 
     try {
       await logout()
+      await reset()
     } finally {
       setIsLoggingOut(false)
     }
@@ -40,7 +40,7 @@ export const ProfileScreen = () => {
         contentContainerStyle={{ paddingBottom: 40 }}
         showsVerticalScrollIndicator={false}
       >
-        <ProfileIdentity />
+        <ProfileIdentity user={user} />
 
         <View className="mt-7 gap-3 px-4">
           <Text className="text-muted-foreground px-1 text-sm font-bold">
@@ -83,7 +83,7 @@ export const ProfileScreen = () => {
           </View>
         </View>
 
-        <View className="mt-6 gap-3 px-4">
+        {/* <View className="mt-6 gap-3 px-4">
           <Text className="text-muted-foreground px-1 text-sm font-bold">
             الحساب والدعم
           </Text>
@@ -108,7 +108,7 @@ export const ProfileScreen = () => {
               isLast
             />
           </View>
-        </View>
+        </View> */}
 
         <View className="mt-6 px-4">
           <LogoutButton onPress={handleLogout} isLoading={isLoggingOut} />

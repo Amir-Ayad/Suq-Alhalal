@@ -1,7 +1,11 @@
 import { Image } from "expo-image"
 import { useCallback, useRef, useState } from "react"
 import { Pressable, Text, useWindowDimensions, View } from "react-native"
-import { useAnimatedReaction, useSharedValue } from "react-native-reanimated"
+import {
+  interpolate,
+  useAnimatedReaction,
+  useSharedValue,
+} from "react-native-reanimated"
 import {
   Carousel,
   Pagination,
@@ -10,7 +14,7 @@ import {
 import { scheduleOnRN } from "react-native-worklets"
 
 import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
-import { ArrowLeft } from "lucide-react-native"
+import { ArrowRight } from "lucide-react-native"
 import { useOnboarding } from "../providers"
 
 type OnboardingSlide = {
@@ -57,6 +61,25 @@ export function Onboarding() {
   const illustrationSize = Math.min(carouselWidth - 64, 360)
   const isLastSlide = activeIndex === slides.length - 1
 
+  const animateSlide = useCallback(
+    (relativeProgress: number) => {
+      "worklet"
+
+      return {
+        transform: [
+          {
+            translateX: interpolate(
+              relativeProgress,
+              [-1, 0, 1],
+              [-carouselWidth, 0, carouselWidth]
+            ),
+          },
+        ],
+      }
+    },
+    [carouselWidth]
+  )
+
   const syncActiveIndex = useCallback((index: number) => {
     setActiveIndex(index)
   }, [])
@@ -101,15 +124,19 @@ export function Onboarding() {
   }
 
   return (
-    <View className="bg-background flex-1">
+    <View className="flex-1 bg-background">
       <View className="flex-1 items-center justify-center">
         <Carousel
           ref={carouselRef}
           data={slides}
           keyExtractor={(item) => item.id}
+          itemAnimation={animateSlide}
           onSnapToItem={syncActiveIndex}
           progress={progress}
-          style={{ width: carouselWidth, height: Math.min(height - 300, 600) }}
+          style={{
+            width: carouselWidth,
+            height: Math.min(height - 300, 600),
+          }}
           renderItem={({ item }) => (
             <View className="flex-1 items-center justify-center px-8">
               <Image
@@ -121,13 +148,13 @@ export function Onboarding() {
                   height: illustrationSize,
                 }}
               />
-              <Text className="text-accent mb-3 font-medium">
+              <Text className="mb-3 font-medium text-accent">
                 {item.eyebrow}
               </Text>
-              <Text className="text-foreground text-center text-3xl font-bold leading-10">
+              <Text className="text-center text-3xl leading-10 font-bold text-foreground">
                 {item.title}
               </Text>
-              <Text className="text-muted-foreground mt-4 text-center text-base leading-7">
+              <Text className="mt-4 text-center text-base leading-7 text-muted-foreground">
                 {item.description}
               </Text>
             </View>
@@ -137,7 +164,11 @@ export function Onboarding() {
         <Pagination
           count={slides.length}
           progress={progress}
-          containerStyle={{ gap: 8, marginTop: 16 }}
+          containerStyle={{
+            gap: 8,
+            marginTop: 16,
+            transform: [{ scaleX: -1 }],
+          }}
           dotStyle={{
             width: 8,
             height: 8,
@@ -157,16 +188,16 @@ export function Onboarding() {
         />
       </View>
 
-      <View className="flex flex-row items-center justify-between px-6 pb-8 pt-6">
+      <View className="flex flex-row items-center justify-between px-6 pt-6 pb-8">
         <Pressable
           accessibilityRole="button"
-          className="bg-primary h-14 w-40 items-center justify-center rounded-xl active:opacity-80 disabled:opacity-50"
+          className="h-14 w-40 items-center justify-center rounded-xl bg-primary active:opacity-80 disabled:opacity-50"
           disabled={isCompleting}
           onPress={handlePrimaryAction}
         >
           <View className="flex flex-row items-center gap-2">
-            <ArrowLeft color={ThemesLightColorPrimaryForeground} size={18} />
-            <Text className="text-primary-foreground text-base font-bold">
+            <ArrowRight color={ThemesLightColorPrimaryForeground} size={18} />
+            <Text className="text-base font-bold text-primary-foreground">
               {isLastSlide ? "ابدأ الآن" : "التالي"}
             </Text>
           </View>
@@ -177,7 +208,7 @@ export function Onboarding() {
           hitSlop={12}
           onPress={() => void finishOnboarding()}
         >
-          <Text className="text-muted-foreground font-medium">تخطي</Text>
+          <Text className="font-medium text-muted-foreground">تخطي</Text>
         </Pressable>
       </View>
     </View>

@@ -1,195 +1,258 @@
+import { api } from "@/lib/api"
+import { useAuth } from "@/providers/auth-provider"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { apiQueryKeys } from "@repo/api-client"
+import { IRAQI_LIVESTOCK_ANIMALS, LIVESTOCK_PURPOSES } from "@repo/constants"
 import {
-  ThemesLightColorMoney,
-  ThemesLightColorPrimaryForeground,
-} from "@repo/ui/native"
+  createListingSchema,
+  setServerFormErrors,
+  type CreateListingInput,
+} from "@repo/validation"
+import { ThemesLightColorPrimaryForeground } from "@repo/ui/native"
 import { Button } from "@repo/ui/native-ui"
-import {
-  BadgeCheckIcon,
-  CircleDollarSignIcon,
-  InfoIcon,
-  MapPinIcon,
-  MessageCircleIcon,
-  SendIcon,
-} from "lucide-react-native"
-import { type ReactNode, useState } from "react"
-import { Text, View } from "react-native"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useRouter } from "expo-router"
+import { SendIcon } from "lucide-react-native"
+import type { ReactNode } from "react"
+import { Controller, useForm } from "react-hook-form"
+import { Alert, Keyboard, Text, View } from "react-native"
+import { AttachmentsField } from "./attachments-field"
 import { FormField } from "./form-field"
-import { PhotoUploadField } from "./photo-upload-field"
-import { SelectField, type SelectOption } from "./select-field"
+import { NativeSelectField } from "./native-select-field"
 
-const animalOptions: SelectOption[] = [
-  { label: "أبقار", value: "cattle", icon: "🐄" },
-  { label: "أغنام", value: "sheep", icon: "🐑" },
-  { label: "جاموس", value: "buffalo", icon: "🐃" },
-  { label: "إبل", value: "camels", icon: "🐪" },
-  { label: "ماعز", value: "goats", icon: "🐐" },
-]
+const animalOptions = IRAQI_LIVESTOCK_ANIMALS.map(({ id, nameAr }) => ({
+  label: nameAr,
+  value: id,
+}))
 
-const provinceOptions: SelectOption[] = [
-  { label: "بغداد", value: "baghdad" },
-  { label: "بابل", value: "babylon" },
-  { label: "كربلاء", value: "karbala" },
-  { label: "الأنبار", value: "anbar" },
-  { label: "ذي قار", value: "dhi-qar" },
-  { label: "نينوى", value: "nineveh" },
-]
-
-const purposeOptions: SelectOption[] = [
-  { label: "حليب", value: "milk" },
-  { label: "تربية", value: "breeding" },
-  { label: "لحم", value: "meat" },
-  { label: "تضحية", value: "sacrifice" },
-]
-
-type FormSectionProps = {
-  icon: ReactNode
-  title: string
-  description: string
-  children: ReactNode
-}
+const purposeOptions = LIVESTOCK_PURPOSES.map(({ id, labelAr }) => ({
+  label: labelAr,
+  value: id,
+}))
 
 const FormSection = ({
-  icon,
   title,
-  description,
   children,
-}: FormSectionProps) => (
-  <View className="border-border bg-card gap-5 rounded-2xl border p-4">
-    <View className="flex-row items-center gap-3">
-      <View className="bg-secondary h-10 w-10 items-center justify-center rounded-xl">
-        {icon}
-      </View>
-      <View className="flex-1">
-        <Text className="text-foreground text-lg font-bold">{title}</Text>
-        <Text className="text-muted-foreground text-xs">{description}</Text>
-      </View>
-    </View>
+}: {
+  title: string
+  children: ReactNode
+}) => (
+  <View className="gap-4">
+    <Text className="text-lg font-bold text-foreground">{title}</Text>
     {children}
   </View>
 )
 
 export const NewListingForm = () => {
-  const [animalType, setAnimalType] = useState("cattle")
-  const [province, setProvince] = useState("baghdad")
-  const [purpose, setPurpose] = useState("milk")
+  const { user } = useAuth()
+  const router = useRouter()
+  const queryClient = useQueryClient()
+  const {
+    control,
+    handleSubmit,
+    reset,
+    setError,
+    formState: { errors },
+  } = useForm<CreateListingInput>({
+    resolver: zodResolver(createListingSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      price: "",
+      animalType: IRAQI_LIVESTOCK_ANIMALS[0].id,
+      animalAge: "",
+      state: user?.state ?? "",
+      intendedUse: LIVESTOCK_PURPOSES[0].id,
+      whatsappPhoneNo: user?.phoneNumber ?? "",
+    },
+  })
+
+  const createListing = useMutation({
+    ...api.listings.createMutationOptions(),
+    onSuccess: async () => {
+      reset()
+      await queryClient.invalidateQueries({
+        queryKey: apiQueryKeys.listings.all,
+      })
+      router.replace("/(tabs)/my-listings")
+    },
+    onError: (error) => {
+      const hasFieldErrors = setServerFormErrors<CreateListingInput>(
+        error,
+        setError
+      )
+
+      if (!hasFieldErrors) {
+        Alert.alert(
+          "تعذر نشر الإعلان",
+          error instanceof Error ? error.message : "يرجى المحاولة مرة أخرى"
+        )
+      }
+    },
+  })
+
+  const submit = handleSubmit((values) => {
+    Keyboard.dismiss()
+    createListing.mutate(values)
+  })
 
   return (
-    <View className="gap-4">
-      <View className="bg-secondary/40 flex-row items-center gap-2 rounded-xl px-3 py-2.5">
-        <InfoIcon size={17} color="#4F6C4E" strokeWidth={2.2} />
-        <Text className="text-muted-foreground flex-1 text-xs leading-5">
-          الحقول المعلّمة بنجمة مطلوبة لنشر الإعلان
-        </Text>
-      </View>
+    <View className="gap-6">
+      <FormSection title="المعلومات الأساسية">
+        <Controller
+          control={control}
+          name="animalType"
+          render={({ field: { value, onChange } }) => (
+            <NativeSelectField
+              label="نوع الحيوان"
+              value={value}
+              options={animalOptions}
+              onChange={onChange}
+              error={errors.animalType?.message}
+              required
+            />
+          )}
+        />
 
-      <FormSection
-        icon={<BadgeCheckIcon size={20} color="#4F6C4E" strokeWidth={2.2} />}
-        title="معلومات الإعلان"
-        description="عرّف المشتري بالحيوان بصورة واضحة"
-      >
-        <View className="gap-5">
-          <SelectField
-            label="نوع الحيوان"
-            value={animalType}
-            options={animalOptions}
-            onChange={setAnimalType}
-            required
-          />
-          <FormField
-            label="عنوان الإعلان"
-            placeholder="مثلاً: عجل هولندي بعمر سنة"
-            returnKeyType="next"
-            maxLength={80}
-            required
-          />
-          <PhotoUploadField />
-        </View>
+        <Controller
+          control={control}
+          name="title"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="عنوان الإعلان"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.title?.message}
+              placeholder="مثلاً: عجل هولندي بعمر سنة"
+              maxLength={100}
+              returnKeyType="next"
+              required
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="description"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="وصف الإعلان"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.description?.message}
+              placeholder="اذكر الحالة الصحية والسلالة وأهم التفاصيل"
+              className="h-28 items-start py-3"
+              multiline
+              numberOfLines={4}
+              maxLength={1000}
+              required
+            />
+          )}
+        />
       </FormSection>
 
-      <FormSection
-        icon={
-          <CircleDollarSignIcon
-            size={20}
-            color={ThemesLightColorMoney}
-            strokeWidth={2.2}
-          />
-        }
-        title="تفاصيل البيع"
-        description="أضف السعر والموقع والمواصفات الأساسية"
-      >
-        <View className="gap-5">
-          <SelectField
-            label="المحافظة"
-            value={province}
-            options={provinceOptions}
-            onChange={setProvince}
-            required
-          />
-          <FormField
-            label="السعر"
-            hint="بالدينار العراقي"
-            placeholder="مثلاً: 1,500,000"
-            keyboardType="number-pad"
-            returnKeyType="done"
-            required
-          />
-          <View className="flex-row gap-3">
-            <View className="flex-1">
-              <FormField
-                label="العمر"
-                placeholder="سنة ونصف"
-                returnKeyType="next"
-              />
-            </View>
-            <View className="flex-1">
-              <SelectField
-                label="الغرض"
-                value={purpose}
-                options={purposeOptions}
-                onChange={setPurpose}
-              />
-            </View>
-          </View>
-        </View>
-      </FormSection>
+      <View className="h-px bg-border" />
 
-      <FormSection
-        icon={<MessageCircleIcon size={20} color="#4F6C4E" strokeWidth={2.2} />}
-        title="التواصل والوصف"
-        description="وضح طريقة التواصل وأي معلومات إضافية"
-      >
-        <View className="gap-5">
-          <FormField
-            label="رقم واتساب"
-            placeholder="07XXXXXXXXX"
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            maxLength={11}
-            returnKeyType="next"
-            required
-          />
-          <FormField
-            label="وصف إضافي"
-            hint="اختياري"
-            placeholder="اكتب تفاصيل الحالة الصحية، السلالة، والتغذية..."
-            className="h-32 py-4"
-            multiline
-            numberOfLines={5}
-            textAlignVertical="top"
-            maxLength={500}
-          />
-          <View className="bg-secondary/30 flex-row items-start gap-2 rounded-xl p-3">
-            <MapPinIcon size={16} color="#4F6C4E" strokeWidth={2.2} />
-            <Text className="text-muted-foreground flex-1 text-xs leading-5">
-              سيظهر اسم المحافظة فقط. لن نعرض موقعك الدقيق للمشترين.
-            </Text>
-          </View>
-        </View>
+      <FormSection title="تفاصيل البيع والتواصل">
+        <Controller
+          control={control}
+          name="state"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="المحافظة"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.state?.message}
+              placeholder="مثلاً: بغداد"
+              maxLength={50}
+              returnKeyType="next"
+              required
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="animalAge"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="عمر الحيوان"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.animalAge?.message}
+              placeholder="مثلاً: سنة ونصف"
+              maxLength={25}
+              returnKeyType="next"
+              required
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="intendedUse"
+          render={({ field: { value, onChange } }) => (
+            <NativeSelectField
+              label="الغرض من الحيوان"
+              value={value}
+              options={purposeOptions}
+              onChange={onChange}
+              error={errors.intendedUse?.message}
+              required
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="price"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="السعر بالدينار العراقي"
+              value={value}
+              onChangeText={(text) => onChange(text.replace(/[^\d.]/g, ""))}
+              onBlur={onBlur}
+              error={errors.price?.message}
+              placeholder="مثلاً: 1500000"
+              keyboardType="decimal-pad"
+              returnKeyType="done"
+              maxLength={12}
+              required
+            />
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="whatsappPhoneNo"
+          render={({ field: { value, onChange, onBlur } }) => (
+            <FormField
+              label="رقم واتساب"
+              value={value}
+              onChangeText={onChange}
+              onBlur={onBlur}
+              error={errors.whatsappPhoneNo?.message}
+              placeholder="07XXXXXXXXX"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              maxLength={13}
+              returnKeyType="done"
+              required
+            />
+          )}
+        />
+
+        <AttachmentsField />
       </FormSection>
 
       <Button
         size="lg"
-        className="mt-1 h-14 rounded-xl"
+        disabled={createListing.isPending}
+        onPress={submit}
         accessibilityLabel="نشر الإعلان"
       >
         <SendIcon
@@ -197,12 +260,8 @@ export const NewListingForm = () => {
           color={ThemesLightColorPrimaryForeground}
           strokeWidth={2.3}
         />
-        نشر الإعلان
+        {createListing.isPending ? "جارٍ النشر..." : "نشر الإعلان"}
       </Button>
-
-      <Text className="text-muted-foreground px-4 text-center text-xs leading-5">
-        بالنشر، أنت تؤكد أن المعلومات والصور صحيحة وتخصك.
-      </Text>
     </View>
   )
 }

@@ -1,11 +1,10 @@
-import { FastifyReply, FastifyRequest } from "fastify"
-import { HttpError } from "../../../errors/http.js"
+import type { CreateConversationInput } from "@repo/validation"
+import type { FastifyReply, FastifyRequest } from "fastify"
 import { successResponse } from "../../../utils/response.util.js"
 import { ConversationsService } from "./conversations.service.js"
 
 // Fastify request shapes used by this controller's dynamic path and JSON body.
 type ConversationParams = { conversationId: string }
-type CreateConversationBody = { participantIds?: string[] }
 
 // Translates authenticated HTTP requests into conversation service calls.
 export class ConversationsController {
@@ -29,20 +28,14 @@ export class ConversationsController {
     return reply.send(successResponse(conversation))
   }
 
-  // Accepts an optional participant list and returns the created row with 201.
+  // Creates a listing conversation for the authenticated buyer.
   create = async (
-    req: FastifyRequest<{ Body: CreateConversationBody }>,
+    req: FastifyRequest<{ Body: CreateConversationInput }>,
     reply: FastifyReply
   ) => {
-    const participantIds = req.body?.participantIds
-    // Reject non-array JSON values before they reach the database service.
-    if (participantIds && !Array.isArray(participantIds)) {
-      throw HttpError.badRequest("قائمة المشاركين غير صالحة")
-    }
-
     const conversation = await this.conversationsService.create(
       req.user.sub,
-      participantIds
+      req.body
     )
     return reply.status(201).send(successResponse(conversation))
   }

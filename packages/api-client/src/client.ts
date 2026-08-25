@@ -43,27 +43,6 @@ export class ApiClient {
       return config
     })
 
-    this.http.interceptors.response.use(
-      (response) => response,
-      (error: unknown) => {
-        if (axios.isAxiosError<ApiErrorPayload>(error)) {
-          if (error.response) {
-            const payload = error.response.data
-            throw new ApiError(error.response.status, {
-              message: payload?.message ?? "فشل الطلب",
-              code: payload?.code,
-              errorFields: payload?.errorFields,
-            })
-          }
-          throw new ApiError(0, {
-            message: error.message || "فشل طلب الشبكة",
-            code: "NETWORK_ERROR",
-          })
-        }
-        throw error
-      }
-    )
-
     this.auth = new AuthApi(this)
     this.conversations = new ConversationsApi(this)
     this.listings = new ListingsApi(this)
@@ -74,13 +53,35 @@ export class ApiClient {
     path: string,
     options: RequestOptions = {}
   ): Promise<TResponse> => {
-    const { body, ...config } = options
-    const response = await this.http.request<TResponse>({
-      ...config,
-      url: path,
-      data: body,
-    })
-    return response.data
+    try {
+      const { body, ...config } = options
+      const response = await this.http.request<TResponse>({
+        ...config,
+        url: path,
+        data: body,
+      })
+      return response.data
+    } catch (error) {
+      if (error instanceof ApiError) throw error
+
+      if (axios.isAxiosError<ApiErrorPayload>(error)) {
+        if (error.response) {
+          const payload = error.response.data
+          throw new ApiError(error.response.status, {
+            message: payload?.message ?? "فشل الطلب",
+            code: payload?.code,
+            errorFields: payload?.errorFields,
+          })
+        }
+
+        throw new ApiError(0, {
+          message: error.message || "فشل طلب الشبكة",
+          code: "NETWORK_ERROR",
+        })
+      }
+
+      throw error
+    }
   }
 
   requestPayload = async <T>(

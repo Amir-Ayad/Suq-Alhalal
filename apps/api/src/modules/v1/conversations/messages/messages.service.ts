@@ -1,4 +1,5 @@
 import { conversations, Database, messages, participants } from "@repo/database"
+import { createMessageSchema } from "@repo/validation"
 import { and, desc, eq } from "drizzle-orm"
 import { handleDatabaseError } from "../../../../errors/database-errors-handler.js"
 import { HttpError } from "../../../../errors/http.js"
@@ -35,25 +36,36 @@ export class MessagesService {
   }
 
   // Stores a non-empty message after confirming the sender is a participant.
-  create = async (conversationId: string, userId: string, content: string) => {
+  create = async (conversationId: string, userId: string, content: unknown) => {
     try {
       await this.assertParticipant(conversationId, userId)
-      // Normalize surrounding whitespace and reject whitespace-only messages.
-      const text = content.trim()
-      if (!text) throw HttpError.badRequest("محتوى الرسالة مطلوب")
 
-      const [message] = await this.db
-        .insert(messages)
-        .values({ conversationId, senderId: userId, content: text })
-        .returning()
+      const parsed = createMessageSchema.safeParse({ content })
+      if (!parsed.success) {
+        throw HttpError.fromZod(parsed.error, "خطأ بالمدخلات")
+      }
 
-      await this.db
-        .update(conversations)
-        // Bumping activity keeps this conversation first in conversation lists.
-        .set({ updatedAt: new Date() })
-        .where(eq(conversations.id, conversationId))
+      return this.db.transaction(async (tx) => {
+        const [message] = await tx
+          .insert(messages)
+          .values({
+            conversationId,
+            senderId: userId,
+            content: parsed.data.content,
+          })
+          .returning()
 
-      return message
+        if (!message) {
+          throw HttpError.internal("تعذر إنشاء الرسالة")
+        }
+
+        await tx
+          .update(conversations)
+          .set({ updatedAt: new Date() })
+          .where(eq(conversations.id, conversationId))
+
+        return message
+      })
     } catch (error) {
       // Convert malformed UUID and other known DB failures into API errors.
       handleDatabaseError(error, {
