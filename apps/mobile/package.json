@@ -3,7 +3,8 @@
   "main": "expo-router/entry",
   "version": "1.0.0",
   "scripts": {
-    "dev": "expo run:android --device",
+    "dev": "",
+    "start": "expo run:android --device",
     "dev:go": "expo start --go --clear",
     "reset-project": "node ./scripts/reset-project.js",
     "android": "expo run:android",

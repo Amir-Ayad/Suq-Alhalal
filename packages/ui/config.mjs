@@ -2,6 +2,7 @@ import StyleDictionary from "style-dictionary";
 
 const colorPathPrefix = "themes.light.color.";
 const radiusNames = ["sm", "md", "lg", "xl", "2xl", "3xl", "4xl"];
+const spacingNames = ["card", "card-sm", "chart"];
 
 function tokenValue(token) {
   return token.original.cssValue ?? token.value;
@@ -57,6 +58,24 @@ function colorNames(tokens) {
     .map((token) => token.path.at(-1));
 }
 
+function spacingDeclarations(tokens) {
+  return spacingNames
+    .map((name) => {
+      const token = findToken(tokens, `spacing.${name}`);
+      return `  --spacing-${name}: ${tokenValue(token)};`;
+    })
+    .join("\n");
+}
+
+function spacingThemeDeclarations(tokens) {
+  return spacingNames
+    .map((name) => {
+      const token = findToken(tokens, `spacing.${name}`);
+      return `  --spacing-${name}: ${tokenValue(token)};`;
+    })
+    .join("\n");
+}
+
 function presetVariables(tokens, theme) {
   const variables = colorNames(tokens).flatMap((name) => {
     const token = findToken(tokens, `themes.${theme}.color.${name}`);
@@ -102,6 +121,7 @@ StyleDictionary.registerFormat({
 
 :root {
 ${colorDeclarations(tokens, lightColorPaths)}
+${spacingDeclarations(tokens)}
   --radius: ${tokenValue(radius)};
 }
 
@@ -116,6 +136,7 @@ ${colorDeclarations(tokens, darkColorPaths)}
 
 @theme inline {
 ${themeColors}
+${spacingThemeDeclarations(tokens)}
 ${themeRadii}
 }
 `;

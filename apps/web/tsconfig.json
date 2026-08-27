@@ -6,6 +6,7 @@
       "@repo/assets/*": ["../../packages/assets/src/*"],
       "@repo/ui/*": ["../../packages/ui/src/*"]
     },
+    "typeRoots": ["./node_modules/@types"],
     "plugins": [
       {
         "name": "next"

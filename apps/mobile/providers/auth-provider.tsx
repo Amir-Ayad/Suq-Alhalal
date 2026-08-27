@@ -6,11 +6,11 @@ import {
 } from "@/lib/auth-token"
 import { queryClient } from "@/lib/query-client"
 import { ApiError } from "@repo/api-client"
-import { MobileAuthResponse, User } from "@repo/types"
-import { LoginSchemaInput, SignupSchemaInput } from "@repo/validation"
+import type { MobileAuthResponse, User } from "@repo/types"
+import type { LoginSchemaInput, SignupSchemaInput } from "@repo/validation"
 import {
   createContext,
-  PropsWithChildren,
+  type PropsWithChildren,
   useContext,
   useEffect,
   useState,
@@ -31,7 +31,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
-  const applySession = async (session: MobileAuthResponse) => {
+  const applySession = async (session: MobileAuthResponse<User>) => {
     await saveAuthTokens(session)
     setUser(session.payload)
   }

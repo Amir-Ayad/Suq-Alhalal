@@ -1,32 +1,16 @@
-import { Geist, Geist_Mono, Inter, Montserrat } from "next/font/google"
-import type { ReactNode } from "react"
-
 import "@repo/ui/globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { cn } from "@repo/ui/lib/utils";
-
-const montserratHeading = Montserrat({subsets:['latin'],variable:'--font-heading'});
-
-const inter = Inter({subsets:['latin'],variable:'--font-sans'})
-
-const fontMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-})
+import type { ReactNode } from "react"
+import { Providers } from "../providers"
 
 export default function RootLayout({
   children,
 }: Readonly<{
   children: ReactNode
-}>): ReactNode {
+}>) {
   return (
-    <html
-      lang="en"
-      suppressHydrationWarning
-      className={cn("antialiased", fontMono.variable, "font-sans", inter.variable, montserratHeading.variable)}
-    >
-      <body>
-        <ThemeProvider>{children}</ThemeProvider>
+    <html lang="ar" dir="rtl" suppressHydrationWarning>
+      <body className="bg-background">
+        <Providers>{children}</Providers>
       </body>
     </html>
   )
