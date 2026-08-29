@@ -7,24 +7,32 @@ import { useAuth } from "./auth.provider"
 type AuthGuardProps = PropsWithChildren<{
   fallback?: ReactNode
   redirectTo?: string
+  requiredRole?: "admin" | "user"
 }>
 
 export function AuthGuard({
   children,
   fallback = null,
   redirectTo = "/login",
+  requiredRole = "admin",
 }: AuthGuardProps) {
   const router = useRouter()
-  const { isAuthenticated, isLoading } = useAuth()
+  const { isAuthenticated, isLoading, user } = useAuth()
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
       router.replace(redirectTo)
+      return
     }
-  }, [isAuthenticated, isLoading, redirectTo, router])
+
+    if (!isLoading && user && requiredRole && user.role !== requiredRole) {
+      router.replace("/unauthorized")
+    }
+  }, [isAuthenticated, isLoading, redirectTo, requiredRole, router, user?.role])
 
   if (isLoading) return fallback
   if (!isAuthenticated) return null
+  if (requiredRole && user?.role !== requiredRole) return null
 
   return children
 }

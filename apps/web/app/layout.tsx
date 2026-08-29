@@ -1,3 +1,4 @@
+import { Toaster } from "@repo/ui/components/sonner"
 import "@repo/ui/globals.css"
 import type { ReactNode } from "react"
 import { Providers } from "../providers"
@@ -10,7 +11,10 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <body className="bg-background">
-        <Providers>{children}</Providers>
+        <Providers>
+          <Toaster richColors />
+          {children}
+        </Providers>
       </body>
     </html>
   )

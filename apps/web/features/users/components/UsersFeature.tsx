@@ -83,7 +83,7 @@ export function UsersFeature() {
           <CardTitle>قائمة المستخدمين</CardTitle>
           <div className="flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute start-3 top-2 size-4 text-muted-foreground" />
+              <Search className="absolute inset-s-3 top-2 size-4 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}

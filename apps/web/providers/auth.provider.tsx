@@ -7,6 +7,7 @@ import {
   setAccessToken,
 } from "@/lib/api"
 import type { AuthResponse } from "@repo/api-client"
+import { ApiError } from "@repo/api-client"
 import type { RegisteredUser, User } from "@repo/types"
 import type { LoginSchemaInput, SignupSchemaInput } from "@repo/validation"
 import {
@@ -27,7 +28,7 @@ type AuthContextValue = {
   isAuthenticated: boolean
   user: User | null
   isLoading: boolean
-  login: (input: LoginSchemaInput) => Promise<void>
+  login: (input: LoginSchemaInput) => Promise<AuthResponse<User>>
   logout: () => Promise<void>
   signup: (input: SignupSchemaInput) => Promise<void>
   loginMutation: UseMutationResult<
@@ -59,10 +60,18 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
 
   const login = async (input: LoginSchemaInput) => {
     const session = await loginMutation.mutateAsync(input)
-    queryClient.removeQueries()
+    if (session.payload.role !== "admin") {
+      throw new ApiError(403, {
+        message: "هذا الحساب ليس مسؤولاً",
+        code: "FORBIDDEN",
+      })
+    }
+
+    queryClient.clear()
     setAccessToken(session.accessToken)
     setUser(session.payload)
     router.replace("/")
+    return session
   }
 
   const signup = async (input: SignupSchemaInput) => {
@@ -96,8 +105,10 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
     let mounted = true
     refreshSession()
       .then((user) => {
-        if (pathname == "/login") {
+        if (pathname === "/login" && user.role === "admin") {
           router.replace("/")
+        } else if (pathname === "/login") {
+          router.replace("/unauthorized")
         }
         mounted && setUser(user)
       })

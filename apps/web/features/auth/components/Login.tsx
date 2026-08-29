@@ -7,6 +7,7 @@ import { logoIconPrimarySvg as LogoIcon } from "@repo/ui/assets"
 import { Button } from "@repo/ui/components/button"
 import { Input } from "@repo/ui/components/input"
 import { Label } from "@repo/ui/components/label"
+import { toast } from "@repo/ui/components/sonner"
 import {
   LoginSchema,
   setServerFormErrors,
@@ -31,9 +32,10 @@ export const Login = () => {
 
   useEffect(() => {
     if (error) {
-      setServerFormErrors(error, setError)
+      const hasFieldErrors = setServerFormErrors(error, setError)
+      if (!hasFieldErrors) toast.error(error?.message)
     }
-  }, [error])
+  }, [error, setError])
 
   return (
     <div className="flex h-screen w-full justify-center px-4 py-4 pt-20">
@@ -43,9 +45,12 @@ export const Login = () => {
         </div>
         <form
           className="mt-4"
-          onSubmit={handleSubmit((input) => {
-            console.log(input)
-            login(input)
+          onSubmit={handleSubmit(async (input) => {
+            try {
+              await login(input)
+            } catch {
+              // The mutation error is rendered by the effect above.
+            }
           })}
         >
           <div className="flex flex-col gap-4">
