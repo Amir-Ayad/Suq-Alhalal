@@ -1,9 +1,12 @@
-import { cn } from "@repo/ui/lib/utils";
-import { Skeleton } from "@repo/ui/components/skeleton";
-import { ComponentProps } from "react";
+"use client"
+
+import { Skeleton } from "@repo/ui/components/skeleton"
+import { cn } from "@repo/ui/lib/utils"
+import { animate } from "framer-motion"
+import { type ComponentProps, type ReactNode, useEffect, useState } from "react"
 
 interface Props {
-  isPending?: boolean;
+  isPending?: boolean
 }
 
 export const StatsCard = ({
@@ -15,15 +18,15 @@ export const StatsCard = ({
   return (
     <div
       className={cn(
-        "px-4 py-3 bg-background rounded-xl shadow-xs border border-input/70 w-full",
-        className,
+        "w-full rounded-xl border border-input/70 bg-background px-4 py-3 shadow-xs",
+        className
       )}
       {...props}
     >
       {isPending ? <StatsCardSkeleton /> : children}
     </div>
-  );
-};
+  )
+}
 
 const StatsCardSkeleton = () => (
   <div>
@@ -34,7 +37,7 @@ const StatsCardSkeleton = () => (
     <Skeleton className="h-5 w-16 rounded" />
     <Skeleton className="h-2 w-32 rounded mt-1" />
   </div>
-);
+)
 
 export const StatsCardHeader = ({
   children,
@@ -43,13 +46,13 @@ export const StatsCardHeader = ({
 }: ComponentProps<"div">) => {
   return (
     <div
-      className={cn("flex items-center justify-between gap-2 mb-2", className)}
+      className={cn("mb-2 flex items-center justify-between gap-2", className)}
       {...props}
     >
       {children}
     </div>
-  );
-};
+  )
+}
 
 export const StatsCardTitle = ({
   children,
@@ -60,20 +63,41 @@ export const StatsCardTitle = ({
     <h3 className={cn("font-normal text-base", className)} {...props}>
       {children}
     </h3>
-  );
-};
+  )
+}
+
+type StatsCardValueProps = ComponentProps<"div"> & {
+  value?: number
+  format?: (value: number) => ReactNode
+}
 
 export const StatsCardValue = ({
   children,
   className,
+  value,
+  format = String,
   ...props
-}: ComponentProps<"div">) => {
+}: StatsCardValueProps) => {
+  const [displayValue, setDisplayValue] = useState(0)
+
+  useEffect(() => {
+    if (value === undefined) return
+
+    const controls = animate(0, value, {
+      duration: 0.7,
+      ease: "easeOut",
+      onUpdate: (latest) => setDisplayValue(Math.round(latest)),
+    })
+
+    return () => controls.stop()
+  }, [value])
+
   return (
     <div className={cn("font-bold text-2xl text-right", className)} {...props}>
-      {children}
+      {value === undefined ? children : format(displayValue)}
     </div>
-  );
-};
+  )
+}
 
 export const StatsCardCaption = ({
   children,
@@ -83,12 +107,12 @@ export const StatsCardCaption = ({
   return (
     <div
       className={cn(
-        "font-normal text-xs text-muted-foreground mt-1",
-        className,
+        "mt-1 text-xs font-normal text-muted-foreground",
+        className
       )}
       {...props}
     >
       {children}
     </div>
-  );
-};
+  )
+}

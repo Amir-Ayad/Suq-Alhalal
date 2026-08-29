@@ -44,6 +44,7 @@ export class AuthApi extends BaseApi {
     mutationOptions({
       mutationKey: apiQueryKeys.auth.login(),
       mutationFn: this.login,
+      gcTime: 0,
     })
 
   signupMutationOptions = () =>

@@ -15,6 +15,10 @@
     "./number": {
       "types": "./src/number.ts",
       "default": "./dist/number.js"
+    },
+    "./date": {
+      "types": "./src/date.ts",
+      "default": "./dist/date.js"
     }
   },
   "devDependencies": {

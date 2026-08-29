@@ -1,3 +1,5 @@
+"use client"
+
 import {
   StatsCard,
   StatsCardCaption,
@@ -5,36 +7,30 @@ import {
   StatsCardTitle,
   StatsCardValue,
 } from "@/components/StatsCard"
+import { api } from "@/lib/api"
 import { formatNumber } from "@repo/utils"
-
-// TODO: Replace these placeholders with dashboard aggregate endpoints.
-const adminStats = [
-  {
-    title: "إجمالي المستخدمين",
-    value: 1248,
-    caption: "جميع الحسابات المسجلة",
-  },
-  {
-    title: "إجمالي الإعلانات",
-    value: 324,
-    caption: "الإعلانات الموجودة في المنصة",
-  },
-  {
-    title: "الإعلانات الجديدة اليوم",
-    value: 18,
-    caption: "منشورة خلال آخر 24 ساعة",
-  },
-]
+import { useQuery } from "@tanstack/react-query"
 
 export const StatsCards = () => {
+  const statsQuery = useQuery(api.dashboard.getStatsQuery())
+  const stats = statsQuery.data
+    ? [
+        { title: "إجمالي المستخدمين", value: statsQuery.data.totalUsers, caption: "جميع الحسابات المسجلة" },
+        { title: "إجمالي الإعلانات", value: statsQuery.data.totalListings, caption: "الإعلانات الموجودة في المنصة" },
+        { title: "قيمة إعلانات الشهر", value: statsQuery.data.monthlyListingValue, caption: "إجمالي أسعار الإعلانات المنشورة هذا الشهر", suffix: " د.ع" },
+      ]
+    : []
+
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      {adminStats.map((stat) => (
+      {statsQuery.isPending
+        ? Array.from({ length: 3 }, (_, index) => <StatsCard isPending key={index} />)
+        : stats.map((stat) => (
         <StatsCard key={stat.title}>
           <StatsCardHeader>
             <StatsCardTitle>{stat.title}</StatsCardTitle>
           </StatsCardHeader>
-          <StatsCardValue>{formatNumber(stat.value)}</StatsCardValue>
+          <StatsCardValue value={stat.value} format={(value) => `${formatNumber(value)}${stat.suffix ?? ""}`} />
           <StatsCardCaption>{stat.caption}</StatsCardCaption>
         </StatsCard>
       ))}

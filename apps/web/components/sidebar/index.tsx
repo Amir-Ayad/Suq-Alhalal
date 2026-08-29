@@ -10,7 +10,7 @@ import { SidebarLink } from "./sidebar-link"
 
 const links = [
   { href: "/", label: "نظرة عامة", icon: LayoutDashboard },
-  { href: "/posts", label: "إدارة الإعلانات", icon: FileText },
+  { href: "/listings", label: "إدارة الإعلانات", icon: FileText },
   { href: "/users", label: "المستخدمون", icon: Users },
 ]
 
@@ -27,7 +27,7 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="flex h-screen sticky top-0 inset-s-0 w-64 shrink-0 flex-col border-l border-border bg-white">
+    <aside className="sticky inset-s-0 top-0 flex h-screen w-64 shrink-0 flex-col border-l border-border bg-white">
       <SidebarHeader />
       <nav
         className="flex flex-1 flex-col gap-1 px-3 py-5"

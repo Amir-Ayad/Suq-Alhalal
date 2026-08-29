@@ -1,6 +1,7 @@
 "use client"
 
-import { IRAQI_LIVESTOCK_ANIMALS } from "@repo/constants"
+import { api } from "@/lib/api"
+import { IRAQI_LIVESTOCK_ANIMALS, type IraqiAnimalId } from "@repo/constants"
 import {
   Card,
   CardContent,
@@ -9,12 +10,22 @@ import {
 } from "@repo/ui/components/card"
 import { Input } from "@repo/ui/components/input"
 import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@repo/ui/components/pagination"
+import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@repo/ui/components/select"
+import { Skeleton } from "@repo/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -23,48 +34,44 @@ import {
   TableHeader,
   TableRow,
 } from "@repo/ui/components/table"
+import { useDebounce } from "@repo/ui/hooks/useDebounce"
+import { formatNumber, getPages } from "@repo/utils"
+import { useQuery } from "@tanstack/react-query"
 import { Search } from "lucide-react"
 import { useMemo, useState } from "react"
 
-const listings = [
-  {
-    title: "عجل هولندي حلاب عالي الإنتاج",
-    animalType: "cattle",
-    price: "2,100,000 د.ع",
-    state: "بابل",
-  },
-  {
-    title: "خروف عواسي سمين جاهز للأضحية",
-    animalType: "sheep",
-    price: "650,000 د.ع",
-    state: "كربلاء",
-  },
-  {
-    title: "جمل هجين للبيع فرصة نادرة",
-    animalType: "camel",
-    price: "4,800,000 د.ع",
-    state: "الأنبار",
-  },
-  {
-    title: "خرفان بأسعار مغرية جداً!!!",
-    animalType: "sheep",
-    price: "50,000 د.ع",
-    state: "واسط",
-  },
-]
+type AnimalFilter = IraqiAnimalId | "all"
+const pageSize = 10
 
 export function ListingsFeature() {
   const [search, setSearch] = useState("")
-  const [animal, setAnimal] = useState("all")
-  const filtered = useMemo(
-    () =>
-      listings.filter(
-        (item) =>
-          item.title.includes(search) &&
-          (animal === "all" || item.animalType === animal)
-      ),
-    [search, animal]
+  const [animal, setAnimal] = useState<AnimalFilter>("all")
+  const [page, setPage] = useState(1)
+  const debouncedSearch = useDebounce(search)
+  const params = useMemo(
+    () => ({
+      page,
+      limit: pageSize,
+      search: debouncedSearch.trim() || undefined,
+      animalType: animal === "all" ? undefined : animal,
+    }),
+    [animal, debouncedSearch, page]
   )
+  const listingsQuery = useQuery(api.listings.publicQueryOptions(params))
+  const listings = listingsQuery.data?.payload ?? []
+  const pagination = listingsQuery.data?.pagination
+  const pages = pagination ? getPages(pagination.totalPages, page) : []
+
+  const updateSearch = (value: string) => {
+    setSearch(value)
+    setPage(1)
+  }
+
+  const updateAnimal = (value: AnimalFilter) => {
+    setAnimal(value)
+    setPage(1)
+  }
+
   return (
     <section className="space-y-5">
       <div>
@@ -81,12 +88,15 @@ export function ListingsFeature() {
               <Search className="absolute inset-s-3 top-2 size-4 text-muted-foreground" />
               <Input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(event) => updateSearch(event.target.value)}
                 placeholder="البحث بالكلمة المفتاحية..."
                 className="ps-9"
               />
             </div>
-            <Select value={animal} onValueChange={setAnimal}>
+            <Select
+              value={animal}
+              onValueChange={(value) => updateAnimal(value as AnimalFilter)}
+            >
               <SelectTrigger className="w-full sm:w-48">
                 <SelectValue placeholder="نوع الحيوان" />
               </SelectTrigger>
@@ -102,7 +112,7 @@ export function ListingsFeature() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
+          <Table dir="rtl">
             <TableHeader>
               <TableRow>
                 <TableHead>الإعلان</TableHead>
@@ -112,28 +122,106 @@ export function ListingsFeature() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((item) => (
-                <TableRow key={item.title}>
-                  <TableCell className="font-medium">{item.title}</TableCell>
-                  <TableCell>
-                    {
-                      IRAQI_LIVESTOCK_ANIMALS.find(
-                        (animal) => animal.id === item.animalType
-                      )?.nameAr
-                    }
-                  </TableCell>
-                  <TableCell>{item.state}</TableCell>
-                  <TableCell className="font-medium text-money">
-                    {item.price}
+              {listingsQuery.isPending ? (
+                Array.from({ length: 5 }, (_, index) => (
+                  <TableRow key={index}>
+                    {Array.from({ length: 4 }, (_, cellIndex) => (
+                      <TableCell key={cellIndex}>
+                        <Skeleton className="h-4 w-24" />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : listings.length ? (
+                listings.map((listing) => (
+                  <TableRow key={listing.id}>
+                    <TableCell className="font-medium">
+                      {listing.title}
+                    </TableCell>
+                    <TableCell>
+                      {
+                        IRAQI_LIVESTOCK_ANIMALS.find(
+                          (item) => item.id === listing.animalType
+                        )?.nameAr
+                      }
+                    </TableCell>
+                    <TableCell>{listing.state}</TableCell>
+                    <TableCell className="font-medium text-money">
+                      {formatNumber(listing.price)} د.ع
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell
+                    colSpan={4}
+                    className="py-8 text-center text-muted-foreground"
+                  >
+                    {listingsQuery.isError
+                      ? "تعذر تحميل الإعلانات."
+                      : "لا توجد إعلانات مطابقة."}
                   </TableCell>
                 </TableRow>
-              ))}
+              )}
             </TableBody>
           </Table>
-          {filtered.length === 0 && (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              لا توجد إعلانات مطابقة
-            </p>
+          {pagination && pagination.totalPages > 1 && (
+            <Pagination className="mt-5" dir="rtl">
+              <PaginationContent>
+                <PaginationItem>
+                  <PaginationPrevious
+                    href="#"
+                    text="السابق"
+                    aria-disabled={page === 1}
+                    className={
+                      page === 1 ? "pointer-events-none opacity-50" : ""
+                    }
+                    onClick={(event) => {
+                      event.preventDefault()
+                      setPage((current) => Math.max(1, current - 1))
+                    }}
+                  />
+                </PaginationItem>
+                {pages.map((item) =>
+                  typeof item === "number" ? (
+                    <PaginationItem key={item}>
+                      <PaginationLink
+                        href="#"
+                        isActive={item === page}
+                        onClick={(event) => {
+                          event.preventDefault()
+                          setPage(item)
+                        }}
+                      >
+                        {item}
+                      </PaginationLink>
+                    </PaginationItem>
+                  ) : (
+                    <PaginationItem key={item}>
+                      <PaginationEllipsis />
+                    </PaginationItem>
+                  )
+                )}
+                <PaginationItem>
+                  <PaginationNext
+                    href="#"
+                    text="التالي"
+                    aria-disabled={page === pagination.totalPages}
+                    className={
+                      page === pagination.totalPages
+                        ? "pointer-events-none opacity-50"
+                        : ""
+                    }
+                    onClick={(event) => {
+                      event.preventDefault()
+                      setPage((current) =>
+                        Math.min(pagination.totalPages, current + 1)
+                      )
+                    }}
+                  />
+                </PaginationItem>
+              </PaginationContent>
+            </Pagination>
           )}
         </CardContent>
       </Card>

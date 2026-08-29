@@ -1,4 +1,10 @@
 import { UserRole, UserType } from "@repo/constants"
+import type { PaginationInput } from "@repo/validation"
+
+export type GetAllUsersParams = PaginationInput & {
+  search?: string
+  type?: UserType
+}
 
 export interface User {
   id: string

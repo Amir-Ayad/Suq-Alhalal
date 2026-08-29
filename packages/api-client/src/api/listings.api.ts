@@ -17,6 +17,12 @@ export class ListingsApi extends BaseApi {
       params,
     })
 
+  getPublic = (params?: GetAllListingsParams) =>
+    this.client.request<PaginatedApiResponse<Listing>>(this.path(), {
+      params,
+      skipAuth: true,
+    })
+
   getMine = (params?: PaginationInput) =>
     this.client.request<PaginatedApiResponse<Listing>>(this.path("/me"), {
       params,
@@ -37,6 +43,13 @@ export class ListingsApi extends BaseApi {
     queryOptions({
       queryKey: apiQueryKeys.listings.list(params),
       queryFn: () => this.getAll(params),
+      staleTime: QUERY_STALE_TIME.listings,
+    })
+
+  publicQueryOptions = (params?: GetAllListingsParams) =>
+    queryOptions({
+      queryKey: apiQueryKeys.listings.publicList(params),
+      queryFn: () => this.getPublic(params),
       staleTime: QUERY_STALE_TIME.listings,
     })
 

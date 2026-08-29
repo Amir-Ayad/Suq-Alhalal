@@ -47,10 +47,12 @@ export const Login = () => {
           className="mt-4"
           onSubmit={handleSubmit(async (input) => {
             try {
-              await login(input)
-            } catch {
-              // The mutation error is rendered by the effect above.
-            }
+              const session = await login(input)
+              if (session?.payload?.role != "admin")
+                setError("phoneNumber", {
+                  message: "هذا الحساب غير مسجل كمسؤول",
+                })
+            } catch (error) {}
           })}
         >
           <div className="flex flex-col gap-4">

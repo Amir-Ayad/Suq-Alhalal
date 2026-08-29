@@ -13,6 +13,7 @@ import {
   desc,
   eq,
   getTableColumns,
+  ilike,
   ne,
   sql,
   SQL,
@@ -46,7 +47,8 @@ export class ListingsService {
     const conditions: SQL[] = []
     filters?.animalType &&
       conditions.push(eq(listings.animalType, filters.animalType))
-    filters?.search && conditions.push(eq(listings.title, filters.search))
+    filters?.search &&
+      conditions.push(ilike(listings.title, `%${filters.search}%`))
 
     if (userId) {
       conditions.push(ne(listings.userId, userId))

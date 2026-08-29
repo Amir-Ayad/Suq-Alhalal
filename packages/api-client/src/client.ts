@@ -3,8 +3,10 @@ import { ApiError } from "./api-error.js"
 import {
   AuthApi,
   ConversationsApi,
+  DashboardApi,
   FavoritesApi,
   ListingsApi,
+  UsersApi,
 } from "./api/index.js"
 import type { ApiErrorPayload, ApiResponse } from "./contracts.js"
 
@@ -15,6 +17,7 @@ export type ApiClientOptions = {
 
 export type RequestOptions = Omit<AxiosRequestConfig, "url" | "data"> & {
   body?: unknown
+  skipAuth?: boolean
 }
 
 export class ApiClient {
@@ -23,6 +26,8 @@ export class ApiClient {
   readonly conversations: ConversationsApi
   readonly listings: ListingsApi
   readonly favorites: FavoritesApi
+  readonly dashboard: DashboardApi
+  readonly users: UsersApi
 
   constructor(options: ApiClientOptions) {
     this.http = axios.create({
@@ -36,6 +41,12 @@ export class ApiClient {
     })
 
     this.http.interceptors.request.use(async (config) => {
+      const requestConfig = config as typeof config & { skipAuth?: boolean }
+      if (requestConfig.skipAuth) {
+        delete requestConfig.skipAuth
+        return config
+      }
+
       const accessToken = await options.getAccessToken?.()
       if (accessToken) {
         config.headers.set("Authorization", `Bearer ${accessToken}`)
@@ -47,6 +58,8 @@ export class ApiClient {
     this.conversations = new ConversationsApi(this)
     this.listings = new ListingsApi(this)
     this.favorites = new FavoritesApi(this)
+    this.dashboard = new DashboardApi(this)
+    this.users = new UsersApi(this)
   }
 
   request = async <TResponse>(

@@ -7,7 +7,6 @@ import {
   setAccessToken,
 } from "@/lib/api"
 import type { AuthResponse } from "@repo/api-client"
-import { ApiError } from "@repo/api-client"
 import type { RegisteredUser, User } from "@repo/types"
 import type { LoginSchemaInput, SignupSchemaInput } from "@repo/validation"
 import {
@@ -28,7 +27,7 @@ type AuthContextValue = {
   isAuthenticated: boolean
   user: User | null
   isLoading: boolean
-  login: (input: LoginSchemaInput) => Promise<AuthResponse<User>>
+  login: (input: LoginSchemaInput) => Promise<AuthResponse<User> | void>
   logout: () => Promise<void>
   signup: (input: SignupSchemaInput) => Promise<void>
   loginMutation: UseMutationResult<
@@ -61,10 +60,7 @@ export const AuthProvider = ({ children }: PropsWithChildren) => {
   const login = async (input: LoginSchemaInput) => {
     const session = await loginMutation.mutateAsync(input)
     if (session.payload.role !== "admin") {
-      throw new ApiError(403, {
-        message: "هذا الحساب ليس مسؤولاً",
-        code: "FORBIDDEN",
-      })
+      return
     }
 
     queryClient.clear()

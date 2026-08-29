@@ -1,80 +1,81 @@
 "use client"
+
+import type { ListingGrowthPoint } from "@repo/types"
 import { scaleBand, scaleLinear } from "d3"
+import { motion } from "framer-motion"
 import { useState } from "react"
-const data = [
-  { day: "السبت", value: 12 },
-  { day: "الأحد", value: 18 },
-  { day: "الإثنين", value: 15 },
-  { day: "الثلاثاء", value: 24 },
-  { day: "الأربعاء", value: 20 },
-  { day: "الخميس", value: 28 },
-  { day: "الجمعة", value: 31 },
-]
-export function GrowthChart() {
-  const [active, setActive] = useState<(typeof data)[number] | null>(null)
+import { ChartTooltip } from "./ChartTooltip"
+
+type GrowthChartProps = { data: ListingGrowthPoint[] }
+
+const width = 720
+const chartHeight = 190
+const dayFormatter = new Intl.DateTimeFormat("ar-IQ", {
+  weekday: "short",
+  timeZone: "Asia/Baghdad",
+})
+
+const formatDay = (date: string) =>
+  dayFormatter.format(new Date(`${date}T12:00:00+03:00`))
+
+export function GrowthChart({ data }: GrowthChartProps) {
+  const [activeDate, setActiveDate] = useState<string | null>(null)
   const x = scaleBand<string>()
-    .domain(data.map((d) => d.day))
-    .range([0, 700])
+    .domain(data.map((item) => item.date))
+    .range([0, width])
     .padding(0.14)
-  const y = scaleLinear().domain([0, 31]).range([190, 0])
+  const y = scaleLinear()
+    .domain([0, Math.max(1, ...data.map((item) => item.count))])
+    .nice()
+    .range([chartHeight, 0])
+  const active = data.find((item) => item.date === activeDate)
+
   return (
     <svg
-      viewBox="0 0 700 230"
+      viewBox={`0 0 ${width} 235`}
       className="h-60 w-full"
       role="img"
-      aria-label="نمو الإعلانات"
+      aria-label="نمو الإعلانات خلال آخر سبعة أيام"
     >
-      <g transform="translate(0 10)">
-        {data.map((item) => {
-          const top = y(item.value)
-          return (
-            <g
-              key={item.day}
-              onMouseEnter={() => setActive(item)}
-              onMouseLeave={() => setActive(null)}
-            >
-              <rect
-                x={x(item.day)}
-                y={top}
-                width={x.bandwidth()}
-                height={190 - top}
-                rx={6}
-                fill="#0F5752"
-              />
-              <text
-                x={(x(item.day) ?? 0) + x.bandwidth() / 2}
-                y={215}
-                textAnchor="middle"
-                className="fill-muted-foreground text-[12px]"
-              >
-                {item.day}
-              </text>
-            </g>
-          )
-        })}
-        {active && (
-          <g pointerEvents="none">
-            <rect
-              x={(x(active.day) ?? 0) + x.bandwidth() / 2 - 50}
-              y={Math.max(0, y(active.value) - 38)}
-              width={100}
-              height={28}
-              rx={5}
-              fill="var(--background)"
-              stroke="var(--border)"
+      {data.map((item, index) => {
+        const top = y(item.count)
+
+        return (
+          <g
+            key={item.date}
+            onPointerEnter={() => setActiveDate(item.date)}
+            onPointerLeave={() => setActiveDate(null)}
+          >
+            <motion.rect
+              initial={{ y: chartHeight, height: 0 }}
+              animate={{ y: top, height: chartHeight - top }}
+              transition={{
+                duration: 0.45,
+                delay: index * 0.05,
+                ease: "easeOut",
+              }}
+              x={x(item.date)}
+              width={x.bandwidth()}
+              rx={6}
+              fill="var(--primary)"
             />
             <text
-              x={(x(active.day) ?? 0) + x.bandwidth() / 2}
-              y={Math.max(18, y(active.value) - 20)}
+              x={(x(item.date) ?? 0) + x.bandwidth() / 2}
+              y={220}
               textAnchor="middle"
-              fill="var(--foreground)"
-              fontSize="12"
+              className="fill-muted-foreground text-[12px]"
             >
-              {active.value} إعلان
+              {formatDay(item.date)}
             </text>
           </g>
-        )}
-      </g>
+        )
+      })}
+      <ChartTooltip
+        label={active ? formatDay(active.date) : null}
+        value={active?.count}
+        x={(x(active?.date ?? "") ?? 0) + x.bandwidth() / 2}
+        y={Math.max(32, y(active?.count ?? 0))}
+      />
     </svg>
   )
 }
