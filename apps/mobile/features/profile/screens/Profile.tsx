@@ -1,10 +1,6 @@
 import { useOnboarding } from "@/features/onboarding"
 import { useAuth } from "@/providers/auth-provider"
-import {
-  HeartIcon,
-  ListChecksIcon,
-  MessageCircleMoreIcon,
-} from "lucide-react-native"
+import { HeartIcon, ListChecksIcon } from "lucide-react-native"
 import { useState } from "react"
 import { ScrollView, Text, View } from "react-native"
 import {
@@ -67,18 +63,6 @@ export const ProfileScreen = () => {
               label="المفضلة"
               description="الإعلانات المحفوظة"
               href="/(tabs)/favorites"
-            />
-            <ProfileMenuItem
-              icon={MessageCircleMoreIcon}
-              label="الرسائل"
-              description="محادثات البيع والشراء"
-              href="/(tabs)/messages"
-              isLast
-              badge={
-                <View className="bg-destructive min-w-7 items-center rounded-full px-2 py-1">
-                  <Text className="text-xs font-bold text-white">2</Text>
-                </View>
-              }
             />
           </View>
         </View>

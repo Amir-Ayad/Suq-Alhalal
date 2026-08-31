@@ -10,6 +10,9 @@ node_modules
 !.yarn/releases
 !.yarn/versions
 
+# Others
+*.zip
+
 # ENV
 .env
 .env.*

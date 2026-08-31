@@ -78,7 +78,7 @@ function PaginationPrevious({
       {...props}
     >
       <span className="hidden sm:block">{text}</span>
-      <ChevronLeftIcon data-icon="inline-start" className="rtl:rotate-180" />
+      <ChevronRightIcon data-icon="inline-start" className="rtl:rotate-180" />
     </PaginationLink>
   )
 }
@@ -95,7 +95,7 @@ function PaginationNext({
       className={cn("pe-1.5!", className)}
       {...props}
     >
-      <ChevronRightIcon data-icon="inline-end" className="rtl:rotate-180" />
+      <ChevronLeftIcon data-icon="inline-end" className="rtl:rotate-180" />
       <span className="hidden sm:block">{text}</span>
     </PaginationLink>
   )

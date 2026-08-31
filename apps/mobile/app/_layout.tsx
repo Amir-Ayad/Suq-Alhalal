@@ -1,4 +1,3 @@
-import { ListingDetailsDialogProvider } from "@/components/listing-details-dialog"
 import { OnboardingProvider, useOnboarding } from "@/features/onboarding"
 import "@/styles/global.css"
 
@@ -11,6 +10,7 @@ import { useEffect } from "react"
 import { I18nManager, Platform } from "react-native"
 import { GestureHandlerRootView } from "react-native-gesture-handler"
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context"
+import { ListingDetailsDialogProvider } from "@/components/listing-details-dialog"
 
 const webFonts: Record<string, number> =
   Platform.OS === "web"
@@ -25,12 +25,12 @@ const webFonts: Record<string, number> =
 
 SplashScreen.preventAutoHideAsync()
 
+I18nManager.forceRTL(true)
+I18nManager.allowRTL(true)
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(webFonts)
   if (!fontsLoaded && !fontError) return null
-
-  I18nManager.allowRTL(true)
-  I18nManager.forceRTL(true)
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
@@ -39,14 +39,14 @@ export default function RootLayout() {
           <RealtimeProvider>
             <SafeAreaProvider>
               <ListingDetailsDialogProvider>
-                <OnboardingProvider>
-                  <SafeAreaView
-                    className="flex-1"
-                    edges={["top", "left", "right", "bottom"]}
-                  >
-                    <RootNavigator />
-                  </SafeAreaView>
-                </OnboardingProvider>
+              <OnboardingProvider>
+                <SafeAreaView
+                  className="flex-1"
+                  edges={["top", "left", "right", "bottom"]}
+                >
+                  <RootNavigator />
+                </SafeAreaView>
+              </OnboardingProvider>
               </ListingDetailsDialogProvider>
             </SafeAreaProvider>
           </RealtimeProvider>
@@ -57,10 +57,10 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { isLoading: isOnboardingLoading, hasCompleted } = useOnboarding()
   const { isLoading: isAuthLoading, isAuthenticated } = useAuth()
+  const { isLoading: isOnboardingLoading, hasCompleted } = useOnboarding()
 
-  const isLoading = isOnboardingLoading || isAuthLoading
+  const isLoading = isAuthLoading || isOnboardingLoading
 
   useEffect(() => {
     if (!isLoading) {
@@ -77,11 +77,9 @@ function RootNavigator() {
       <Stack.Protected guard={!hasCompleted}>
         <Stack.Screen name="(onboarding)" />
       </Stack.Protected>
-
       <Stack.Protected guard={hasCompleted && !isAuthenticated}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-
       <Stack.Protected guard={hasCompleted && isAuthenticated}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>

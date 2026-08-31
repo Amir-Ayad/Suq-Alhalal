@@ -14,7 +14,6 @@ import {
 } from "lucide-react-native"
 import { type ReactNode, useCallback } from "react"
 import { ActivityIndicator, Pressable, Text, View } from "react-native"
-import Animated from "react-native-reanimated"
 import { useListingFavorite } from "../hooks/use-listing-favorite"
 
 type ListingCardProps = {
@@ -71,7 +70,7 @@ const FavoriteListingAction = ({ listing }: { listing: Listing }) => {
   }, [isPending, toggleFavorite])
 
   return (
-    <Animated.View>
+    <View>
       <Pressable
         disabled={isPending}
         accessibilityRole="button"
@@ -91,7 +90,7 @@ const FavoriteListingAction = ({ listing }: { listing: Listing }) => {
           fill={isFavorite ? ThemesLightColorDestructive : "transparent"}
         />
       </Pressable>
-    </Animated.View>
+    </View>
   )
 }
 

@@ -1,0 +1,16 @@
+--------- beginning of main
+E/ReactNativeJS(31461): [runtime not ready]: TypeError: Cannot read property 'EventEmitter' of undefined
+E/ReactNativeJS(31461): [runtime not ready]: TypeError: Cannot read property 'EventEmitter' of undefined
+I/ReactNativeJS(31461): Running "main" with {"rootTag":1,"initialProps":{},"fabric":true}
+E/ReactNativeJS(31461): [runtime not ready]: Invariant Violation: "main" has not been registered. This can happen if:
+E/ReactNativeJS(31461): * Metro (the local dev server) is run from the wrong folder. Check if Metro is running, stop it and restart it in the current project.
+E/ReactNativeJS(31461): * A module failed to load due to an error and `AppRegistry.registerComponent` wasn't called.
+E/ReactNativeJS(31461): [runtime not ready]: Error: Non-js exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+E/ReactNativeJS(31461): [runtime not ready]: TypeError: Cannot read property 'EventEmitter' of undefined
+E/ReactNativeJS(31461): [runtime not ready]: TypeError: Cannot read property 'EventEmitter' of undefined
+I/ReactNativeJS(31461): Running "main" with {"rootTag":1,"initialProps":{},"fabric":true}
+E/ReactNativeJS(31461): [runtime not ready]: Invariant Violation: "main" has not been registered. This can happen if:
+E/ReactNativeJS(31461): * Metro (the local dev server) is run from the wrong folder. Check if Metro is running, stop it and restart it in the current project.
+E/ReactNativeJS(31461): * A module failed to load due to an error and `AppRegistry.registerComponent` wasn't called.
+E/ReactNativeJS(31461): [runtime not ready]: Error: Non-js exception: AppRegistryBinding::stopSurface failed. Global was not installed.
+I/ReactNativeJS(32712): Running "main" with {"rootTag":1,"initialProps":{},"fabric":true}

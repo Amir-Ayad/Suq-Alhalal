@@ -4,7 +4,7 @@ import { IRAQI_LIVESTOCK_ANIMALS, type IraqiAnimalId } from "@repo/constants"
 import { useDebounce } from "@repo/ui/hooks/useDebounce"
 import { ThemesLightColorPrimary } from "@repo/ui/native"
 import { Input } from "@repo/ui/native-ui"
-import { useInfiniteQuery } from "@tanstack/react-query"
+import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"; // + keepPreviousData
 import { SearchIcon } from "lucide-react-native"
 import { useState } from "react"
 import {
@@ -44,6 +44,10 @@ export const HomeScreen = () => {
       const { page, totalPages } = lastPage.pagination
       return page < totalPages ? page + 1 : undefined
     },
+    // FIX: keep showing the previous page's results while the new
+    // filtered query loads, instead of clearing the list to []
+    // every time `search` or `animalType` changes.
+    placeholderData: keepPreviousData,
   })
 
   const listings =
@@ -119,7 +123,14 @@ export const HomeScreen = () => {
         onEndReachedThreshold={0.4}
         refreshControl={
           <RefreshControl
-            refreshing={listingsQuery.isPending}
+            // FIX: was `listingsQuery.isPending`, which is also true
+            // during filter/category changes (because that's a "new"
+            // query) — so switching tabs/categories made the
+            // pull-to-refresh spinner pop unexpectedly. `isRefetching`
+            // only reflects an actual refetch of already-loaded data.
+            refreshing={
+              listingsQuery.isRefetching && !listingsQuery.isFetchingNextPage
+            }
             onRefresh={() => void listingsQuery.refetch()}
             colors={[ThemesLightColorPrimary]}
             tintColor={ThemesLightColorPrimary}
@@ -143,9 +154,18 @@ const ListingsEmptyState = ({
   error,
   onRetry,
 }: ListingsEmptyStateProps) => {
-  // if (isPending) {
-  //   return <ActivityIndicator color={ThemesLightColorPrimary} />
-  // }
+  // FIX: this was commented out. With `placeholderData` in place this
+  // branch rarely fires (old data stays visible while new data loads),
+  // but it still matters for the very first load / cold cache — without
+  // it, a moment with no data yet renders as "no listings found"
+  // instead of a spinner.
+  if (isPending) {
+    return (
+      <View className="items-center py-8">
+        <ActivityIndicator color={ThemesLightColorPrimary} />
+      </View>
+    )
+  }
 
   if (error) {
     return (

@@ -7,8 +7,7 @@ import {
 } from "@repo/ui/native"
 import { Tabs } from "expo-router"
 import type { LucideIcon } from "lucide-react-native"
-import { StyleSheet } from "react-native"
-import Animated, { useAnimatedStyle, withSpring } from "react-native-reanimated"
+import { StyleSheet, View } from "react-native"
 
 function TabIcon({
   Icon,
@@ -23,24 +22,20 @@ function TabIcon({
   primary?: boolean
   size: number
 }) {
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: withSpring(focused || primary ? 1 : 0.7),
-    transform: [
-      {
-        scale: withSpring(focused ? 1.15 : 1),
-      },
-    ],
-  }))
-
   return (
-    <Animated.View
-      style={[styles.icon, primary && styles.primaryIcon, animatedStyle]}
+    <View
+      style={[
+        styles.icon,
+        primary && styles.primaryIcon,
+        !focused && !primary && styles.inactiveIcon,
+        focused && styles.activeIcon,
+      ]}
     >
       <Icon
         color={primary ? ThemesLightColorPrimaryForeground : color}
         size={size}
       />
-    </Animated.View>
+    </View>
   )
 }
 
@@ -107,6 +102,12 @@ const styles = StyleSheet.create({
   icon: {
     padding: 8,
     borderRadius: 999,
+  },
+  activeIcon: {
+    transform: [{ scale: 1.1 }],
+  },
+  inactiveIcon: {
+    opacity: 0.7,
   },
   primaryIcon: {
     backgroundColor: ThemesLightColorPrimary,

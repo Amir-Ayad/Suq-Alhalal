@@ -1,10 +1,10 @@
 "use client"
 
-import { FileText, LayoutDashboard, LogOut, Users } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useAuth } from "@/providers/auth.provider"
 import { Button } from "@repo/ui/components/button"
 import { cn } from "@repo/ui/lib/utils"
-import { useAuth } from "@/providers/auth.provider"
+import { FileText, LayoutDashboard, LogOut, Users } from "lucide-react"
+import { useRouter } from "next/navigation"
 import { SidebarHeader } from "./sidebar-header"
 import { SidebarLink } from "./sidebar-link"
 
@@ -37,10 +37,11 @@ export function Sidebar() {
           <SidebarLink key={link.href} {...link} />
         ))}
       </nav>
-      <div className="border-t border-border p-3">
+      <div className="border-t border-border p-3 py-2">
         <Button
           type="button"
           variant="ghost"
+          size={"lg"}
           className={cn(
             "w-full justify-start gap-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
           )}

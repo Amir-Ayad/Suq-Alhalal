@@ -16,7 +16,6 @@ type OnboardingContextValue = {
   hasCompleted: boolean
   complete: () => Promise<void>
   reset: () => Promise<void>
-  setHasCompleted: (state: boolean) => void
 }
 
 const OnboardingContext = createContext<OnboardingContextValue | null>(null)
@@ -28,6 +27,7 @@ export function OnboardingProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     hasCompletedOnboarding()
       .then(setHasCompleted)
+      .catch(() => setHasCompleted(false))
       .finally(() => setIsLoading(false))
   }, [])
 
@@ -43,7 +43,7 @@ export function OnboardingProvider({ children }: PropsWithChildren) {
 
   return (
     <OnboardingContext.Provider
-      value={{ isLoading, hasCompleted, complete, reset, setHasCompleted }}
+      value={{ isLoading, hasCompleted, complete, reset }}
     >
       {children}
     </OnboardingContext.Provider>

@@ -2,14 +2,13 @@ import { useListingFavorite } from "@/features/home/hooks/use-listing-favorite"
 import type { Listing } from "@repo/types"
 import { ThemesLightColorDestructive } from "@repo/ui/native"
 import { HeartIcon } from "lucide-react-native"
-import { Pressable, Text } from "react-native"
-import Animated from "react-native-reanimated"
+import { Pressable, Text, View } from "react-native"
 
 export const FavoriteButton = ({ listing }: { listing: Listing }) => {
   const { isFavorite, isPending, toggleFavorite } = useListingFavorite(listing)
 
   return (
-    <Animated.View>
+    <View>
       <Pressable
         disabled={isPending}
         accessibilityRole="button"
@@ -33,6 +32,6 @@ export const FavoriteButton = ({ listing }: { listing: Listing }) => {
           {isFavorite ? "محفوظ في المفضلة" : "إضافة إلى المفضلة"}
         </Text>
       </Pressable>
-    </Animated.View>
+    </View>
   )
 }
